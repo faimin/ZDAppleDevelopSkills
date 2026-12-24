@@ -1,0 +1,55 @@
+# 运行依赖与迁移
+
+整个 `ios-format-after-coding/` 目录可以复制到其他机器的全局 skills 目录；自带 POSIX shell 入口、Python 实现、两份默认配置和自测脚本。资源通过脚本位置解析，不依赖安装路径、当前仓库或 Git。
+
+## 外部工具
+
+可执行文件随操作系统、处理器架构及项目版本要求变化，因此不打包当前机器的二进制文件，也不复制 Homebrew、mise 或 Xcode 安装目录。仅使用目标机器已有的下列工具；缺失时跳过对应步骤，不安装、不请求安装确认。
+
+| 工具 | 使用条件 | 查找与覆盖方式 |
+| --- | --- | --- |
+| POSIX shell | 调用 `.sh` 入口 | 系统 `sh`；不要求 Bash。无可用 shell 时直接跳过 |
+| Python 3.8+ | 所有格式化和检查 | 默认 `python3`；入口支持 `PYTHON3=/absolute/path/python3` |
+| clang-format | 处理 Objective-C `.m`、Objective-C++ `.mm` 和头文件 `.h` | `CLANG_FORMAT` → `PATH` → `xcrun --find` → 常见 Homebrew 路径 |
+| SwiftFormat | 处理 `.swift` | `SWIFTFORMAT` → `PATH` → 常见 Homebrew 或 mise 路径 |
+| Git | 可选，推断当前项目根目录和复查 diff | `PATH`；无 Git 时当前目录作为默认根目录，也可显式传 `--root` |
+
+Python 实现仅使用标准库，不需要 `pip install`。RTK、Node.js、CocoaPods、Swift 编译器都不是脚本本身的必需依赖。
+
+`CLANG_FORMAT`、`SWIFTFORMAT`、`PYTHON3` 只能指定一个可执行文件路径或命令名，不能包含额外命令行参数。格式化配置分别通过 `--clang-config`、`--swift-config` 传入。显式设置了不存在或不可执行的工具时，跳过对应处理并报告该覆盖值，不会悄悄换工具。
+
+默认 clang-format 配置要求 **15+**（使用 `InsertBraces`）。SwiftFormat 必须支持默认配置中的规则和 `--semicolons never`。制作本包时使用 Apple clang-format **21.0.0**、SwiftFormat **0.64.8** 验证；这些是已验证版本，不是要求项目必须采用的固定版本。项目自带配置还可能对工具版本有额外要求；不兼容选项会原样报错。
+
+## 环境缺失时的约定
+
+- 无可用 shell：使用 skill 的代理在调用前判断，跳过全部格式化和检查。无法启动的 shell 脚本不能自行判断这一情况。
+- 无 Python、指定 Python 无法启动或版本低于 3.8：shell 入口输出跳过原因，返回 `0`，不修改任何文件。
+- 无 clang-format：跳过 Objective-C、Objective-C++ 和头文件；Swift 继续处理。
+- 无 SwiftFormat：跳过 Swift；Objective-C / Objective-C++ 继续处理。
+- 工具文件存在但不可执行、其解释器缺失或二进制格式不受支持：按运行环境缺失跳过该语言。
+- 所有目标都跳过时返回 `0` 并明确输出“未执行格式化或检查”；部分跳过时报告跳过数量，不能把这些文件列为检查通过。
+- 配置不兼容、源码解析失败和实际风格违规仍按错误或检查失败返回，不归为依赖缺失。
+
+不要为完成格式化而安装 shell、Python、格式化器，或启动安装确认流程。继续完成原编码任务，并在最终结果中列出跳过项。本次真实工具验证在 macOS 完成。
+
+## 诊断与自测
+
+从 skill 目录运行以下命令；在其他位置执行时把脚本路径替换成实际路径。
+
+```bash
+# 无文件参数的 doctor 检查两种格式化器；不会修改项目。
+sh scripts/format.sh --doctor
+
+# 带文件时只检查所需格式化器，并输出该文件采用的配置。
+sh scripts/format.sh --doctor --root "/path/to/project" -- "Sources/Example.mm"
+
+# 标准库自测：在临时目录运行，不修改调用项目。
+python3 scripts/test_format_code.py
+```
+
+已经具备运行环境且需要直接调用 Python 入口时，可以使用：
+
+```bash
+python3 scripts/format_code.py format --root "/path/to/project" -- "Sources/Example.swift"
+python3 scripts/format_code.py check --root "/path/to/project" -- "Sources/Example.swift"
+```

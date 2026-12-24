@@ -1,0 +1,7 @@
+# 仅启用排版规则，不固定 Swift 语言版本，不重排声明或改写访问控制。
+--rules indent,linebreakAtEndOfFile,consecutiveBlankLines,consecutiveSpaces,trailingSpace,braces,elseOnSameLine,spaceAroundBraces,spaceAroundBrackets,spaceAroundOperators,spaceAroundParens,spaceInsideBraces,spaceInsideBrackets,spaceInsideGenerics,spaceInsideParens,semicolons,wrap,wrapArguments
+--indent 4
+--maxwidth 120
+--elseposition same-line
+# 使用 SwiftFormat 自身的词法解析拆分多语句，保护字符串、插值与嵌套注释。
+--semicolons never

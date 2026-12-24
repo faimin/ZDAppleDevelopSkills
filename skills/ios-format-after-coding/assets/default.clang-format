@@ -1,0 +1,24 @@
+# 无项目配置时使用的通用 Apple 源码格式；不重排包含文件。
+BasedOnStyle: LLVM
+IndentWidth: 4
+ContinuationIndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+BreakBeforeBraces: Attach
+IndentCaseLabels: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+# 补控制体大括号，展开单行控制语句；要求 clang-format 15 或更新版本。
+InsertBraces: true
+AllowShortFunctionsOnASingleLine: InlineOnly
+ObjCSpaceAfterProperty: true
+ObjCSpaceBeforeProtocolList: true
+ObjCBlockIndentWidth: 4
+SpacesInContainerLiterals: false
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+MaxEmptyLinesToKeep: 2
+SeparateDefinitionBlocks: Always
+SortIncludes: false

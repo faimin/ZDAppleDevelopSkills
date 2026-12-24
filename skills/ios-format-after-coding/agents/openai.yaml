@@ -1,0 +1,4 @@
+interface:
+  display_name: "编码后格式化"
+  short_description: "格式化本轮 Objective-C、Objective-C++ 和 Swift 改动，缺少运行环境时跳过"
+  default_prompt: "使用 $ios-format-after-coding，优先沿用项目配置，格式化本轮 Objective-C、Objective-C++ 和 Swift 改动；缺少运行环境时跳过并说明原因。"

@@ -30,7 +30,7 @@ cp ~/ZDAppleDevelopSkills/templates/ios-project/AGENTS.md /path/to/your/ios/proj
 ```markdown
 ## iOS Project Skills
 When the working directory is an iOS project (contains .xcodeproj, .xcworkspace, Podfile, or .swift/.m files),
-proactively invoke the relevant skills: uikit-modern, objective-c-patterns, swift-modern, project-structure-architecture.
+proactively invoke the relevant skills: uikit-modern, objective-c-patterns, swift-modern, project-structure-architecture, ios-format-after-coding.
 ```
 
 ---
@@ -58,7 +58,7 @@ cp -r ZDAppleDevelopSkills/skills/* ~/.claude/skills/
 ```bash
 git clone https://github.com/faimin/ZDAppleDevelopSkills ~/ZDAppleDevelopSkills
 
-for skill in uikit-modern objective-c-patterns swift-modern project-structure-architecture; do
+for skill in uikit-modern objective-c-patterns swift-modern project-structure-architecture ios-format-after-coding; do
     ln -sf ~/ZDAppleDevelopSkills/skills/$skill ~/.claude/skills/$skill
 done
 ```
@@ -73,6 +73,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 | Objective-C / block / runtime / 混编 | `objective-c-patterns` |
 | Swift 语言 / 并发 / Combine / SwiftUI | `swift-modern` |
 | 架构 / 目录结构 / 包管理 / 三方库 | `project-structure-architecture` |
+| 编码后格式化 / Objective-C++ / 风格检查 | `ios-format-after-coding` |
 
 路由规则详见 `AGENTS.md` Section 5。
 
@@ -80,7 +81,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 
 ## Skills 说明
 
-当前仓库内置 4 个 iOS Skills，位于 `skills/`：
+当前仓库内置 5 个 iOS Skills，位于 `skills/`：
 
 ### 1. `uikit-modern`
 
@@ -157,6 +158,22 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 - "这个 iOS 工程应该怎么分目录？"
 - "这个模块适合 MVVM 还是 MVI？"
 - "SPM 和 CocoaPods 这里该怎么选？"
+
+### 5. `ios-format-after-coding`
+
+编码完成后，仅对本轮实际修改或新增的 Objective-C（`.m`）、Objective-C++（`.mm`）、头文件（`.h`）和 Swift（`.swift`）做全文件格式化与只读风格检查。
+
+- 自带格式化脚本、检查脚本、默认配置和自测，可直接用于其他项目。
+- 优先沿用项目配置；项目未提供配置时使用 skill 内置配置。
+- 只处理显式文件清单，不自动扫描整个工作区。
+- 缺少 shell、Python、clang-format 或 SwiftFormat 时跳过对应步骤或文件，说明原因，不安装环境、不阻塞编码任务。
+- 跳过项标记为未检查，不会报告为检查通过。
+
+典型提问方式：
+
+- “使用 `$ios-format-after-coding` 格式化本轮修改的代码，并检查结果。”
+
+完整流程见 [SKILL.md](skills/ios-format-after-coding/SKILL.md)，运行依赖与诊断见 [dependencies.md](skills/ios-format-after-coding/references/dependencies.md)。
 
 ### 与 `AGENTS.md` 的分工
 
