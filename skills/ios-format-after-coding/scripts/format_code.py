@@ -7,6 +7,7 @@ import errno
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -146,6 +147,14 @@ def tool_command(tool, path, kind, config, root, output=None, lint=False):
     # 相对配置路径让 SwiftFormat 按工作目录解析排除规则，避免 macOS
     # /var 与 /private/var 的路径别名导致配置中的 exclude 失效。
     command = [tool, str(path), "--config", os.path.relpath(config, root), "--cache", "ignore"]
+    if config == SKILL_ROOT / "assets" / "default.swiftformat":
+        # 内置配置位于 skill 目录，其相对排除路径须以目标项目为基准。
+        # 读取原配置中的排除值交给 SwiftFormat 原生匹配，不复制或改写规则。
+        for line in config.read_text(encoding="utf-8").splitlines():
+            if line.lstrip().startswith("--exclude"):
+                tokens = shlex.split(line, comments=True)
+                if tokens and tokens[0] == "--exclude":
+                    command.extend(tokens)
     if lint:
         command.append("--lint")
     elif output is not None:

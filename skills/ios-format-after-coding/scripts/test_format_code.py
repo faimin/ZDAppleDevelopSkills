@@ -161,6 +161,55 @@ class PortableFormattingTests(unittest.TestCase):
         self.assertEqual(path.read_text(), 'print("a"); print("b")\n')
         self.assert_code(self.invoke("check", path))
 
+    def test_full_swift_default_restores_cleanup_and_declaration_rules(self):
+        self.require("swift")
+        # 检查此前精简版没有的行为：重复 import、访问控制、类型简写、MARK 和 isEmpty。
+        path = self.source("Example.swift", 'import Foundation\nimport Foundation\n\ninternal struct Example {\ninternal var values: Array<Int> = [1,2]\ninternal func empty() -> Bool { return values.count == 0 }\n}\n')
+        original = path.read_bytes()
+        self.assert_code(self.invoke("check", path), 1)
+        self.assertEqual(path.read_bytes(), original)
+        self.assert_code(self.invoke("format", path))
+        formatted = path.read_text()
+        self.assertEqual(formatted.count("import Foundation"), 1)
+        self.assertNotIn("internal ", formatted)
+        self.assertIn("values: [Int]", formatted)
+        self.assertIn("// MARK: Properties", formatted)
+        self.assertIn("// MARK: Functions", formatted)
+        self.assertIn("values.isEmpty", formatted)
+        self.assert_code(self.invoke("check", path))
+        self.assert_code(self.invoke("format", path))
+        self.assertEqual(path.read_text(), formatted)
+
+    def test_full_clang_default_restores_comment_spacing_and_final_newline(self):
+        self.require("clang")
+        # 原配置要求注释前缀空格与文件末尾换行，不能只依赖 LLVM 默认值。
+        path = self.source("Example.m", '@implementation Example\n- (void)run {\n//comment\nif (ready) return;\n}\n@end')
+        self.assert_code(self.invoke("format", path))
+        formatted = path.read_text()
+        self.assertIn("// comment", formatted)
+        self.assertIn("@implementation Example\n\n", formatted)
+        self.assertIn("\n\n@end\n", formatted)
+        self.assert_code(self.invoke("check", path))
+
+    def test_bundled_swift_exclusions_apply_to_target_project(self):
+        self.require("swift")
+        # 默认配置从全局目录读取，排除规则仍须针对调用项目而非 skill 的 assets。
+        for name in ("fastlane/Ignored.swift", "Feature/UNTESTED_TODO/Ignored.swift"):
+            with self.subTest(path=name):
+                path = self.source(name, 'print("a"); print("b")\n')
+                original = path.read_bytes()
+                self.assert_code(self.invoke("format", path))
+                self.assertEqual(path.read_bytes(), original)
+                self.assert_code(self.invoke("check", path))
+
+    def test_swift_project_config_can_override_bundled_exclusions(self):
+        self.require("swift")
+        self.source(".swiftformat", "--rules semicolons\n--semicolons never\n")
+        path = self.source("fastlane/Included.swift", 'print("a"); print("b")\n')
+        self.assert_code(self.invoke("format", path))
+        self.assertEqual(path.read_text(), 'print("a")\nprint("b")\n')
+        self.assert_code(self.invoke("check", path))
+
     def test_swift_config_exclusion_is_respected(self):
         self.require("swift")
         self.source(".swiftformat", "--rules semicolons\n--semicolons never\n--exclude Ignored.swift\n")

@@ -1,24 +1,85 @@
-# 无项目配置时使用的通用 Apple 源码格式；不重排包含文件。
+# NightParty Objective-C 格式化规范
+# 目标：尽量贴近仓库现有风格，把格式化噪音降到最低；
+# 只纠正明确违规（一行多语句 OSPL、单行短块、缩进等），不引入与仓库风格冲突的改法。
+# 注意：BasedOnStyle 不能写 None（会禁用格式化），必须基于 LLVM 再覆盖为仓库风格。
+# 生成此配置的完整参数可用 `clang-format -style=file -dump-config` 查看。
+
 BasedOnStyle: LLVM
+
+# 缩进：仓库统一 4 空格（LLVM 默认 2）
 IndentWidth: 4
 ContinuationIndentWidth: 4
 TabWidth: 4
 UseTab: Never
+
+# 列宽 100：超宽代码和注释按此换行；注释重排也遵守该列宽
 ColumnLimit: 100
+
+# 大括号：控制语句的大括号与 if/for/while 同行（Attach，仓库风格）
 BreakBeforeBraces: Attach
+
+# Switch：case/default 相对 switch 再缩进一级（苹果/Xcode 风格）。
+# LLVM 默认 IndentCaseLabels: false，会把 case 与 switch 对齐，不符合仓库期望。
 IndentCaseLabels: true
+
+# 单行短块（if/for/while 一行写完）不合并；已存在的单行块会被 clang-format 自动展开
+# （实测 LLVM 基底 + AllowShort* 全 Never/false 会拆分已存在的单行 if/for 块）
 AllowShortBlocksOnASingleLine: Never
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
-# 补控制体大括号，展开单行控制语句；要求 clang-format 15 或更新版本。
+
+# 无大括号的 if/for/while/else 体强制补上大括号，并展开成多行块
+# 例如：`if (x) return;` 或跨行 `if (x)` + `return;` → `if (x) { return; }` 多行块
 InsertBraces: true
+
+# 短函数不强制展开，避免给存量文件制造大噪音
 AllowShortFunctionsOnASingleLine: InlineOnly
+
+# 属性声明保留 `@property (nonatomic, strong)` 括号内空格（仓库风格）
 ObjCSpaceAfterProperty: true
+
+# 协议列表：`<` 前留空格；超列宽时按 BinPackParameters 自动装箱
 ObjCSpaceBeforeProtocolList: true
-ObjCBlockIndentWidth: 4
+ObjCBinPackProtocolList: Auto
+
+# 容器字面量/方括号/圆括号不加多余空格
 SpacesInContainerLiterals: false
+SpacesInSquareBrackets: false
+SpacesInParentheses: false
+
+# 指针星号靠右（仓库风格 `NSString *name`）
 PointerAlignment: Right
+
+# 控制语句关键字与括号之间留空格（`if (`，仓库风格）
 SpaceBeforeParens: ControlStatements
+
+# 空行：最多保留 2 个连续空行；方法、@implementation/@end 等定义块之间由 Always 插入空行
 MaxEmptyLinesToKeep: 2
+KeepEmptyLinesAtTheStartOfBlocks: false
 SeparateDefinitionBlocks: Always
+
+# 文件末尾缺少换行时补上
+InsertNewlineAtEOF: true
+
+# 消息发送尽量保持一行：只有超宽才拆行；
+# 拆行时用续行缩进而非对齐左括号
+PenaltyBreakBeforeFirstCallParameter: 100000
+AlignAfterOpenBracket: DontAlign
+
+# block 参数前不强制换行：仓库现存 style 是整条消息一行写完，block 参数
+# 与前面的参数保持在同一个消息里（如 addObserverForName:...usingBlock:^{}），
+# 避免被逐参数拆行 + 冒号对齐。
+ObjCBreakBeforeNestedBlockParam: false
+# block 体缩进沿用外层 4 空格，避免 block 拆行时块体内缩进错位到 2 格
+ObjCBlockIndentWidth: 4
+
+# 不重排 import 顺序：存量文件包含顺序可能隐含依赖，重排有构建风险且产生噪音
 SortIncludes: false
+
+# 注释：按 ColumnLimit 重排；`//` 后至少保留一个空格，更多空格保持原样
+# 行尾注释前保留 2 个空格
+ReflowComments: Always
+SpacesInLineCommentPrefix:
+  Minimum: 1
+  Maximum: -1
+SpacesBeforeTrailingComments: 2

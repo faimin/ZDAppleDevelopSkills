@@ -18,7 +18,11 @@ Python 实现仅使用标准库，不需要 `pip install`。RTK、Node.js、Coco
 
 `CLANG_FORMAT`、`SWIFTFORMAT`、`PYTHON3` 只能指定一个可执行文件路径或命令名，不能包含额外命令行参数。格式化配置分别通过 `--clang-config`、`--swift-config` 传入。显式设置了不存在或不可执行的工具时，跳过对应处理并报告该覆盖值，不会悄悄换工具。
 
-默认 clang-format 配置要求 **15+**（使用 `InsertBraces`）。SwiftFormat 必须支持默认配置中的规则和 `--semicolons never`。制作本包时使用 Apple clang-format **21.0.0**、SwiftFormat **0.64.8** 验证；这些是已验证版本，不是要求项目必须采用的固定版本。项目自带配置还可能对工具版本有额外要求；不兼容选项会原样报错。
+默认配置来自原 NightParty `.clang-format` 和 `.swiftformat`；除移除 Swift 固定的 `--swiftversion 5.10` 并更新对应说明外，保留原有规则、选项、排除列表、注释及未启用的备忘规则，无需访问原仓库即可使用。NightParty 原配置保持不变。默认 Swift 规则还包括 MARK、声明组织、访问控制和冗余代码清理，不能缩减成纯排版规则。
+
+通用默认配置不替项目指定 Swift 版本。目标项目可以通过自己的 `.swiftformat` 或 `.swift-version` 声明版本；未声明版本时，SwiftFormat 可能输出提示并跳过部分依赖版本的规则，脚本继续执行其余格式化与检查，不擅自推断或追加语言版本。
+
+完整配置使用 Apple clang-format **21.0.0**、SwiftFormat **0.64.8** 验证；这些是已验证版本，不是固定安装要求。其他版本必须支持完整配置中的全部选项，包括 clang-format 的 `ReflowComments: Always`、`InsertNewlineAtEOF`、`InsertBraces`，以及 SwiftFormat 的全部已启用规则。不能只凭支持 `InsertBraces` 就宣称兼容完整配置。项目自带配置还可能有额外版本要求；不兼容选项会原样报错，不删除规则以兼容旧版工具。
 
 ## 环境缺失时的约定
 

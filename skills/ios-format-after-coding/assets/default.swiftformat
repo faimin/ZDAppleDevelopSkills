@@ -1,7 +1,124 @@
-# 仅启用排版规则，不固定 Swift 语言版本，不重排声明或改写访问控制。
---rules indent,linebreakAtEndOfFile,consecutiveBlankLines,consecutiveSpaces,trailingSpace,braces,elseOnSameLine,spaceAroundBraces,spaceAroundBrackets,spaceAroundOperators,spaceAroundParens,spaceInsideBraces,spaceInsideBrackets,spaceInsideGenerics,spaceInsideParens,semicolons,wrap,wrapArguments
+# SwiftFormat config compliant with Google Swift Guideline
+# https://google.github.io/swift/#control-flow-statements
+
+# 通用默认配置不固定 Swift 版本，沿用目标项目的版本声明。
+
+# Rules explicitly required by the guideline
+
+--rules                           \
+blankLinesAroundMark,             \  # MARK 注释前后补空行
+blankLinesAtEndOfScope,           \  # 去掉作用域末尾多余空行
+blankLinesAtStartOfScope,         \  # 去掉作用域开头多余空行
+blankLinesBetweenScopes,          \  # 类型、函数等声明之间补空行
+blankLinesBetweenImports,         \  # 去掉 import 之间的空行
+blankLineAfterImports,            \  # import 块后面保留一个空行
+braces,                           \  # 大括号按 K&R 风格书写，{ 与 if / else / 声明同一行
+consecutiveBlankLines,            \  # 连续空行压成一行
+consecutiveSpaces,                \  # 连续空格压成一个
+docComments,                      \  # API 声明用 ///，普通注释用 //
+duplicateImports,                 \  # 删除重复的 import
+elseOnSameLine,                   \  # else / catch / while 与前一个 } 写在同一行
+emptyBraces,                      \  # 空大括号收成 {}
+enumNamespaces,                   \  # 只放静态成员的类型改成 enum 命名空间
+extensionAccessControl,           \  # 访问控制写在 extension 上，例如 public extension Foo
+hoistPatternLet,                  \  # (let a, let b) 改成 let (a, b)
+indent,                           \  # 按作用域缩进
+leadingDelimiters,                \  # 把行首逗号等分隔符挪到上一行末尾
+linebreakAtEndOfFile,             \  # 文件末尾保留换行
+markTypes,                        \  # 给顶层类型和 extension 加 MARK
+organizeDeclarations,             \  # 按类型分组重排声明顺序，并插入 MARK
+redundantInit,                    \  # 去掉多余的显式 init，例如 String.init("text") 改成 String("text")
+redundantInternal,                \  # 去掉多余的 internal
+redundantParens,                  \  # 去掉多余括号，例如 if (foo)
+redundantPattern,                 \  # 去掉多余模式匹配写法，例如 .foo(_, _)
+redundantRawValues,               \  # 去掉与 case 名相同的 raw value
+redundantReturn,                  \  # 单表达式闭包、计算属性和末尾分支去掉多余 return
+redundantVoidReturnType,          \  # 去掉 -> Void
+semicolons,                       \  # 删除分号；配合 --semicolons never 会把一行多语句拆成多行
+spaceAroundBraces,                \  # 调整大括号外侧空格
+spaceAroundBrackets,              \  # 调整方括号外侧空格
+spaceAroundComments,              \  # 调整注释外侧空格
+spaceAroundGenerics,              \  # 去掉尖括号外侧空格，例如 Foo<Bar>
+spaceAroundOperators,             \  # 调整运算符两侧空格
+spaceAroundParens,                \  # 调整圆括号外侧空格
+spaceInsideBraces,                \  # 大括号内侧补空格，例如 { foo }
+spaceInsideBrackets,              \  # 去掉方括号内侧空格，例如 [1, 2]
+spaceInsideComments,              \  # 注释内侧补空格，例如 // foo
+spaceInsideGenerics,              \  # 去掉尖括号内侧空格，例如 Foo<Bar, Baz>
+spaceInsideParens,                \  # 去掉圆括号内侧空格
+todos,                            \  # 规范 TODO: / MARK: / FIXME: 写法
+trailingClosures,                 \  # 最后一个闭包参数改成尾随闭包，例如 async { }
+trailingCommas,                   \  # 多行列表补尾逗号
+trailingSpace,                    \  # 去掉行尾空格
+typeSugar,                        \  # Array<T> 改成 [T]，Optional<T> 改成 T?
+void,                             \  # 类型用 Void，值用 ()
+wrap,                             \  # 超过最大行宽时换行
+wrapArguments,                    \  # 对齐换行后的参数和集合元素
+wrapAttributes,                   \  # 按配置换行 @attribute
+wrapMultilineStatementBraces,     \  # 多行条件或参数后的 { 单独换行
+wrapSingleLineComments,           \  # 超长 // 注释按行宽折行
+consistentSwitchCaseSpacing,      \  # 统一 switch case 之间的空行
+yodaConditions,                   \  # 5 == foo 改成 foo == 5
+numberFormatting,                 \  # 统一数字字面量分组和进制字母大小写，例如 1_000_000
+unusedArguments,                  \  # 未使用的函数或闭包参数改成 _
+#
+#
+# Additional rules not mentioned in the guideline, but helping to keep the codebase clean
+# Quoting the guideline:
+# Common themes among the rules in this section are:
+# avoid redundancy, avoid ambiguity, and prefer implicitness over explicitness
+# unless being explicit improves readability and/or reduces ambiguity.
+#
+#
+andOperator,                      \  # if / guard / while 里用逗号代替 &&
+isEmpty,                          \  # count == 0 改成 isEmpty
+redundantBackticks,               \  # 去掉标识符上多余的反引号
+redundantBreak,                   \  # 去掉 switch case 里多余的 break
+redundantExtensionACL,            \  # 去掉 extension 内部重复的访问控制
+redundantFileprivate,             \  # 能用 private 时替换 fileprivate
+redundantNilInit,                 \  # 去掉 var x: T? = nil
+redundantObjc,                    \  # 去掉多余的 @objc，例如 @IBOutlet / @IBAction / @NSManaged 已隐含 @objc
+strongifiedSelf,                  \  # guard let `self` = self 改成 guard let self = self
+anyObjectProtocol,                \  # 协议约束 class 改成 AnyObject
+initCoderUnavailable,             \  # 未实现的 init?(coder:) 补上 @available(*, unavailable)
+modifierOrder,                    \  # 按 --modifierorder 统一修饰符顺序，例如 public override final
+modifiersOnSameLine,              \  # 修饰符与声明关键字写在同一行，例如 public private(set) var foo
+nestedIf,                            # 嵌套 if 合并为逗号条件，else 内单独 if 收成 else if
+
+# 备忘
+#redundantLetError,                # catch let error 收成 catch，默认绑定名就是 error
+#redundantSelf,                    # 按 --self 处理显式 self；当前选项是 init-only，只在 init 里保留 self.
+#opaqueGenericParameters,         # <T: Fooable> 改成 some Fooable
+#redundantClosure,                # { Foo() }() 收成立即表达式 Foo()
+#redundantGet,                    # 只有 getter 的计算属性去掉 get { }
+#sortSwitchCases,                 # 给 case .a, .b 这类并列 case 按字母序排序
+#sortImports,                     # import 按访问控制和字母序分组排序
+#redundantType,                   # 去掉能推断出来的类型标注，例如 let view: UIView = UIView()
+#blockComments,                   # 把 /* */ 块注释转成连续的 // 注释
+
+# Options for basic rules
+
+--extensionacl on-extension
+--funcattributes prev-line
 --indent 4
+--ifdef no-indent
 --maxwidth 120
---elseposition same-line
-# 使用 SwiftFormat 自身的词法解析拆分多语句，保护字符串、插值与嵌套注释。
---semicolons never
+--typeattributes prev-line
+--storedvarattrs same-line
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--wrapreturntype preserve #if-multiline
+--wrapconditions after-first
+--elseposition same-line #next-line
+--guardelse auto
+--organizationmode type #声明顺序
+#--redundanttype inferred
+--semicolons never  # 禁止分号：行尾分号删除，一行多语句拆成每个独占一行
+--self init-only
+
+# Excluded folders
+--exclude Pods,**/UNTESTED_TODO,vendor,fastlane
+
+# modifierOrder 的修饰符优先顺序：未列出的修饰符仍按 SwiftFormat 默认顺序补齐
+#--modifierorder public,override,private,final,static,convenience
