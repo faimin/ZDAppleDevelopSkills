@@ -41,9 +41,9 @@ sh "<skill-dir>/scripts/check_style.sh" --root "<project-root>" -- "Sources/Chan
 配置优先级：显式 `--clang-config` / `--swift-config` → 从每个源码文件向上查找到项目根目录内最近的配置 → skill 自带 `assets/default.clang-format` / `assets/default.swiftformat`。显式配置的相对路径也相对项目根目录。
 
 - 支持 `.clang-format`、`_clang-format`、`.swiftformat`。采用最近一份配置，不自行合并多层 SwiftFormat 配置。项目配置完整优先，不额外强加默认规则。
-- 默认配置迁移自原 NightParty `.clang-format` 和 `.swiftformat`，保留全部已启用规则、排除列表及其他选项；仅移除 Swift 默认配置固定的语言版本，原先被注释的备忘规则仍保持关闭，不自行精简规则。
-- Objective-C / Objective-C++ 保留 4 空格缩进、行宽 100、控制体大括号、协议列表与调用参数布局、定义块空行、文件末尾换行，以及注释重排和间距规则。
-- Swift 保留 4 空格缩进、行宽 120，以及 MARK、声明组织、访问控制、冗余代码清理、参数与属性换行等原有规则。默认配置不指定 `--swiftversion`，不替目标项目选择 Swift 版本；项目未声明版本时，SwiftFormat 可能提示并跳过部分依赖版本的规则，继续执行其余检查。完整默认配置会整理代码结构，不仅调整空格和换行；项目有自己的配置时仍完全优先使用项目配置。
+- 默认配置迁移自原 NightParty `.clang-format` 和 `.swiftformat`。原先被注释的备忘规则仍保持关闭。clang-format 默认关闭列宽上限，超长行不再因超过最大字符数自动换行；Swift 默认配置移除了固定语言版本，并额外启用 `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`，把单行 `if` / `guard` / 循环体拆成多行。
+- Objective-C / Objective-C++ 保留 4 空格缩进、控制体大括号、协议列表与调用参数布局、定义块空行、文件末尾换行，以及注释间距规则。超长代码和注释不按固定列宽折行。
+- Swift 保留 4 空格缩进、行宽 120，以及 MARK、声明组织、访问控制、冗余代码清理、参数与属性换行等原有规则。默认配置额外启用 `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`，单行 `if` / `guard` / `while` / `for` / `repeat` 体拆成多行。默认配置不指定 `--swiftversion`，不替目标项目选择 Swift 版本；项目未声明版本时，SwiftFormat 可能提示并跳过部分依赖版本的规则，继续执行其余检查。完整默认配置会整理代码结构，不仅调整空格和换行；项目有自己的配置时仍完全优先使用项目配置。
 - Swift 默认通过 SwiftFormat 原生 `--semicolons never` 拆分一行多语句，使用它的解析器保护字符串、插值和注释。无需单独的 Python OSPL 拆分器。项目配置允许分号时尊重项目选择。
 - 使用内置 Swift 配置时，其原始 `Pods,**/UNTESTED_TODO,vendor,fastlane` 排除列表以目标项目根目录为基准交给 SwiftFormat 匹配；不会因为配置被移动到 skill 的 `assets/` 目录而失效。项目配置优先时不额外叠加这份排除列表。
 - 默认跳过 `Pods`、`Carthage`、`vendor`、`node_modules`、`.build`、`.swiftpm`、`build`、`DerivedData`、`.git` 目录；拒绝符号链接路径、目录参数和项目根目录外的文件。

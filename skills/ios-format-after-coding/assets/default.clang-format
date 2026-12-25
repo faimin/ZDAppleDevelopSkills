@@ -12,8 +12,8 @@ ContinuationIndentWidth: 4
 TabWidth: 4
 UseTab: Never
 
-# 列宽 100：超宽代码和注释按此换行；注释重排也遵守该列宽
-ColumnLimit: 100
+# 不限制列宽：超长代码和注释不因超过最大字符数而自动换行
+ColumnLimit: 0
 
 # 大括号：控制语句的大括号与 if/for/while 同行（Attach，仓库风格）
 BreakBeforeBraces: Attach
@@ -61,8 +61,7 @@ SeparateDefinitionBlocks: Always
 # 文件末尾缺少换行时补上
 InsertNewlineAtEOF: true
 
-# 消息发送尽量保持一行：只有超宽才拆行；
-# 拆行时用续行缩进而非对齐左括号
+# 消息发送保持作者已有换行；拆行时用续行缩进而非对齐左括号
 PenaltyBreakBeforeFirstCallParameter: 100000
 AlignAfterOpenBracket: DontAlign
 
@@ -76,7 +75,7 @@ ObjCBlockIndentWidth: 4
 # 不重排 import 顺序：存量文件包含顺序可能隐含依赖，重排有构建风险且产生噪音
 SortIncludes: false
 
-# 注释：按 ColumnLimit 重排；`//` 后至少保留一个空格，更多空格保持原样
+# 注释不按列宽折行；`//` 后至少保留一个空格，更多空格保持原样
 # 行尾注释前保留 2 个空格
 ReflowComments: Always
 SpacesInLineCommentPrefix:

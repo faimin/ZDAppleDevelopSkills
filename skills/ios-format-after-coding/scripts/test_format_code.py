@@ -161,6 +161,26 @@ class PortableFormattingTests(unittest.TestCase):
         self.assertEqual(path.read_text(), 'print("a"); print("b")\n')
         self.assert_code(self.invoke("check", path))
 
+    def test_swift_default_wraps_control_statement_bodies(self):
+        self.require("swift")
+        # 默认配置启用 if / guard / 循环体换行，单行控制体应拆成独立行。
+        path = self.source(
+            "Room.swift",
+            "class Room {\n    init(observesRoomEvents: Bool, running: Bool) {\n        super.init()\n        if observesRoomEvents { setup() }\n        guard observesRoomEvents else { return }\n        while running { setup() }\n    }\n\n    func setup() {}\n}\n",
+        )
+        self.assert_code(self.invoke("check", path), 1)
+        self.assert_code(self.invoke("format", path))
+        formatted = path.read_text()
+        self.assertIn("if observesRoomEvents {\n            setup()\n        }", formatted)
+        self.assertIn("guard observesRoomEvents else {\n            return\n        }", formatted)
+        self.assertIn("while running {\n            setup()\n        }", formatted)
+        self.assertNotIn("if observesRoomEvents { setup() }", formatted)
+        self.assertNotIn("guard observesRoomEvents else { return }", formatted)
+        self.assertNotIn("while running { setup() }", formatted)
+        self.assert_code(self.invoke("check", path))
+        self.assert_code(self.invoke("format", path))
+        self.assertEqual(path.read_text(), formatted)
+
     def test_full_swift_default_restores_cleanup_and_declaration_rules(self):
         self.require("swift")
         # 检查此前精简版没有的行为：重复 import、访问控制、类型简写、MARK 和 isEmpty。
@@ -189,6 +209,25 @@ class PortableFormattingTests(unittest.TestCase):
         self.assertIn("// comment", formatted)
         self.assertIn("@implementation Example\n\n", formatted)
         self.assertIn("\n\n@end\n", formatted)
+        self.assert_code(self.invoke("check", path))
+
+    def test_clang_default_does_not_wrap_overlong_lines(self):
+        self.require("clang")
+        # 默认 clang-format 关闭列宽上限，超过原 100 列的语句和注释应保持原行。
+        long_call = '[self doSomethingWithFirstArgument:@"aaaaaaaaaaaaaaaaaaaaaaaa" secondArgument:@"bbbbbbbbbbbbbbbbbbbbbbbb" thirdArgument:@"cccccccccccccccccccccccc"];'
+        long_comment = "// " + ("comment-token " * 12).strip()
+        path = self.source(
+            "LongLine.m",
+            f"@implementation Example\n- (void)run {{\n    {long_call}\n    {long_comment}\n}}\n@end\n",
+        )
+        self.assertGreater(len(long_call), 100)
+        self.assertGreater(len(long_comment), 100)
+        self.assert_code(self.invoke("format", path))
+        formatted = path.read_text()
+        self.assertIn(long_call, formatted)
+        self.assertIn(long_comment, formatted)
+        self.assertTrue(any(line.strip() == long_call for line in formatted.splitlines()))
+        self.assertTrue(any(line.strip() == long_comment for line in formatted.splitlines()))
         self.assert_code(self.invoke("check", path))
 
     def test_bundled_swift_exclusions_apply_to_target_project(self):

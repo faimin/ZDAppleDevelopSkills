@@ -55,6 +55,9 @@ void,                             \  # 类型用 Void，值用 ()
 wrap,                             \  # 超过最大行宽时换行
 wrapArguments,                    \  # 对齐换行后的参数和集合元素
 wrapAttributes,                   \  # 按配置换行 @attribute
+wrapGuardStatementBodies,         \  # 单行 guard 体拆成多行，例如 guard foo else { return }
+wrapIfStatementBodies,            \  # 单行 if 体拆成多行，例如 if foo { bar() }
+wrapLoopBodies,                   \  # 单行 while / for / repeat 循环体拆成多行
 wrapMultilineStatementBraces,     \  # 多行条件或参数后的 { 单独换行
 wrapSingleLineComments,           \  # 超长 // 注释按行宽折行
 consistentSwitchCaseSpacing,      \  # 统一 switch case 之间的空行

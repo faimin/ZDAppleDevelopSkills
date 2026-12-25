@@ -164,7 +164,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 
 编码完成后，仅对本轮实际修改或新增的 Objective-C（`.m`）、Objective-C++（`.mm`）、头文件（`.h`）和 Swift（`.swift`）做全文件格式化与只读风格检查。
 
-- 自带格式化脚本、检查脚本、默认配置和自测，可直接用于其他项目；默认配置保留原 NightParty `.clang-format` 和 `.swiftformat` 的规则，移除通用 Swift 默认配置固定的语言版本，其他选项和规则保持不变。
+- 自带格式化脚本、检查脚本、默认配置和自测，可直接用于其他项目；默认配置基于原 NightParty `.clang-format` 和 `.swiftformat`，移除通用 Swift 默认配置固定的语言版本，关闭 clang-format 超长行按列宽自动换行，并额外启用 SwiftFormat `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`。
 - 优先沿用项目配置；项目未提供配置时使用 skill 内置配置。
 - 只处理显式文件清单，不自动扫描整个工作区。
 - 缺少 shell、Python、clang-format 或 SwiftFormat 时跳过对应步骤或文件，说明原因，不安装环境、不阻塞编码任务。

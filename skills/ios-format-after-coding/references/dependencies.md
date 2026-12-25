@@ -18,7 +18,7 @@ Python 实现仅使用标准库，不需要 `pip install`。RTK、Node.js、Coco
 
 `CLANG_FORMAT`、`SWIFTFORMAT`、`PYTHON3` 只能指定一个可执行文件路径或命令名，不能包含额外命令行参数。格式化配置分别通过 `--clang-config`、`--swift-config` 传入。显式设置了不存在或不可执行的工具时，跳过对应处理并报告该覆盖值，不会悄悄换工具。
 
-默认配置来自原 NightParty `.clang-format` 和 `.swiftformat`；除移除 Swift 固定的 `--swiftversion 5.10` 并更新对应说明外，保留原有规则、选项、排除列表、注释及未启用的备忘规则，无需访问原仓库即可使用。NightParty 原配置保持不变。默认 Swift 规则还包括 MARK、声明组织、访问控制和冗余代码清理，不能缩减成纯排版规则。
+默认配置来自原 NightParty `.clang-format` 和 `.swiftformat`。除移除 Swift 固定的 `--swiftversion 5.10`，把 clang-format `ColumnLimit` 设为 `0` 以关闭超长行自动换行，以及额外启用 SwiftFormat `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies` 外，保留原有规则、选项、排除列表、注释及未启用的备忘规则，无需访问原仓库即可使用。格式化具体项目时仍优先使用该项目自己的配置。默认 Swift 规则还包括 MARK、声明组织、访问控制和冗余代码清理，不能缩减成纯排版规则。
 
 通用默认配置不替项目指定 Swift 版本。目标项目可以通过自己的 `.swiftformat` 或 `.swift-version` 声明版本；未声明版本时，SwiftFormat 可能输出提示并跳过部分依赖版本的规则，脚本继续执行其余格式化与检查，不擅自推断或追加语言版本。
 
