@@ -47,6 +47,7 @@ Route by the dominant problem shape:
 | Objective-C ownership, blocks, runtime behavior, KVC/KVO, swizzling, forwarding, mixed-language legacy concerns | `objective-c-patterns` |
 | Swift language behavior, concurrency, Combine, Codable, observation, Swift Testing, SwiftUI screens, version-sensitive decisions | `swift-modern` |
 | Project structure, architecture selection, package strategy, dependency selection, modular boundaries | `project-structure-architecture` |
+| RTL layout, Arabic/Hebrew mirroring, bidirectional text, in-app language switching | `apple-rtl` |
 
 Triage rules:
 

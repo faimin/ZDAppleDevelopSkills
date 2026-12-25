@@ -1,0 +1,23 @@
+{
+  "skill_name": "apple-rtl",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Arabic layout is mirrored incorrectly on this UIKit settings page. Back chevrons point the wrong way and some Masonry constraints still use left/right.",
+      "expected_output": "Routes to UIKit RTL guidance: leading/trailing, semantic content, and image flipping rules.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Our SwiftUI macOS window does not flip the custom Layout in Hebrew, and reserved region frames look offset on a foldable layout.",
+      "expected_output": "Routes to SwiftUI RTL and platform reserved-region guidance.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "We switch language in-app without restarting. After choosing Arabic, strings update but UIApplication layout direction stays LTR.",
+      "expected_output": "Routes to in-app language switching and trait override guidance.",
+      "files": []
+    }
+  ]
+}

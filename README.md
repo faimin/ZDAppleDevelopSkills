@@ -30,7 +30,7 @@ cp ~/ZDAppleDevelopSkills/templates/ios-project/AGENTS.md /path/to/your/ios/proj
 ```markdown
 ## iOS Project Skills
 When the working directory is an iOS project (contains .xcodeproj, .xcworkspace, Podfile, or .swift/.m files),
-proactively invoke the relevant skills: uikit-modern, objective-c-patterns, swift-modern, project-structure-architecture, ios-format-after-coding.
+proactively invoke the relevant skills: uikit-modern, objective-c-patterns, swift-modern, project-structure-architecture, ios-format-after-coding, apple-rtl.
 ```
 
 ---
@@ -58,7 +58,7 @@ cp -r ZDAppleDevelopSkills/skills/* ~/.claude/skills/
 ```bash
 git clone https://github.com/faimin/ZDAppleDevelopSkills ~/ZDAppleDevelopSkills
 
-for skill in uikit-modern objective-c-patterns swift-modern project-structure-architecture ios-format-after-coding; do
+for skill in uikit-modern objective-c-patterns swift-modern project-structure-architecture ios-format-after-coding apple-rtl; do
     ln -sf ~/ZDAppleDevelopSkills/skills/$skill ~/.claude/skills/$skill
 done
 ```
@@ -74,6 +74,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 | Swift 语言 / 并发 / Combine / SwiftUI | `swift-modern` |
 | 架构 / 目录结构 / 包管理 / 三方库 | `project-structure-architecture` |
 | 编码后格式化 / Objective-C++ / 风格检查 | `ios-format-after-coding` |
+| RTL / 阿拉伯语 / 希伯来语 / 镜像布局 / 应用内语言切换 | `apple-rtl` |
 
 路由规则详见 `AGENTS.md` Section 5。
 
@@ -81,7 +82,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 
 ## Skills 说明
 
-当前仓库内置 5 个 iOS Skills，位于 `skills/`：
+当前仓库内置 6 个 Apple / iOS Skills，位于 `skills/`：
 
 ### 1. `uikit-modern`
 
@@ -174,6 +175,24 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 - “使用 `$ios-format-after-coding` 格式化本轮修改的代码，并检查结果。”
 
 完整流程见 [SKILL.md](skills/ios-format-after-coding/SKILL.md)，运行依赖与诊断见 [dependencies.md](skills/ios-format-after-coding/references/dependencies.md)。
+
+### 6. `apple-rtl`
+
+处理 Apple 全平台的 RTL（从右到左）界面适配与排查，覆盖 iOS、iPadOS、macOS、tvOS、watchOS、visionOS 和 Mac Catalyst。
+
+适用场景：
+
+- 阿拉伯语、希伯来语界面的布局镜像、导航方向和图标翻转
+- UIKit / AppKit / SwiftUI 的方向读取、leading/trailing 与控件语义
+- 应用内即时语言切换，以及系统每 App 语言
+- 双向文本、数字格式、SF Symbols 方向性
+- iPhone Duo reserved regions 与 RTL 自定义布局
+
+典型提问方式：
+
+- “这个设置页在阿拉伯语下返回箭头反了，该改约束还是图标？”
+- “应用内切换到希伯来语后，系统控件还是 LTR，怎么覆盖方向？”
+- “SwiftUI 自定义 Layout 在 RTL 下为什么左右反了两次？”
 
 ### 与 `AGENTS.md` 的分工
 
