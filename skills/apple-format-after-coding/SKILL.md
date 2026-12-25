@@ -1,6 +1,6 @@
 ---
-name: ios-format-after-coding
-description: "在任意 Objective-C、Objective-C++ 或 Swift 项目完成编码后，仅对本轮实际修改或新增的 .m/.mm/.h/.swift 文件做全文件格式化和风格检查。自带脚本与默认配置，优先沿用项目配置；缺少 shell、Python 或格式化工具时跳过对应步骤，不阻塞编码任务。"
+name: apple-format-after-coding
+description: "在任意 Apple 平台的 Objective-C、Objective-C++ 或 Swift 项目完成编码后，仅对本轮实际修改或新增的 .m/.mm/.h/.swift 文件做全文件格式化和风格检查。覆盖 iOS、iPadOS、macOS、tvOS、watchOS、visionOS 和 Mac Catalyst。自带脚本与默认配置，优先沿用项目配置；缺少 shell、Python 或格式化工具时跳过对应步骤，不阻塞编码任务。"
 ---
 
 # 编码后格式化

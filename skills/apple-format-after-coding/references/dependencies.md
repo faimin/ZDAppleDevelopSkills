@@ -1,6 +1,6 @@
 # 运行依赖与迁移
 
-整个 `ios-format-after-coding/` 目录可以复制到其他机器的全局 skills 目录；自带 POSIX shell 入口、Python 实现、两份默认配置和自测脚本。资源通过脚本位置解析，不依赖安装路径、当前仓库或 Git。
+整个 `apple-format-after-coding/` 目录可以复制到其他机器的全局 skills 目录；自带 POSIX shell 入口、Python 实现、两份默认配置和自测脚本。资源通过脚本位置解析，不依赖安装路径、当前仓库或 Git。
 
 ## 外部工具
 

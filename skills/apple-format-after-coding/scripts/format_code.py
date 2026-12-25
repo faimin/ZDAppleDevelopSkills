@@ -216,7 +216,8 @@ def process(args):
     pending = []
     violations = set()
     # 先为所有目标生成结果；任一工具失败时，尚未写入任何源文件。
-    with tempfile.TemporaryDirectory(prefix="ios-format-after-coding-") as temporary:
+    # 临时目录前缀跟 skill 目录名一致，便于排查残留文件。
+    with tempfile.TemporaryDirectory(prefix="apple-format-after-coding-") as temporary:
         for index, path in enumerate(files):
             kind = "swift" if path.suffix == ".swift" else "clang"
             if kind in skipped_kinds:
