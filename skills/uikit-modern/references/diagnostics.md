@@ -47,8 +47,15 @@ struct RowModel: Hashable {
 - Custom subview mutation bypasses `contentConfiguration` and `backgroundConfiguration`.
 - State logic is split across registration, delegate callbacks, and cell subclasses with no single source of truth.
 
+## Launch, Scene, And Adaptivity Failures
+- An app built with the iOS 27 SDK fails to launch: confirm the scene manifest or `application(_:configurationForConnecting:options:)` is present.
+- Layout is wrong in iPhone Mirroring or on iPad: look for `UIScreen.main`, `userInterfaceIdiom`, or orientation checks.
+- Spacing collapsed after iOS 27.1: default `layoutMargins` are zero unless a subview preserves superview margins.
+- Custom content collides with the camera or fold on iPhone Duo: query `reservedRegions(kind:options:)` or use `UIArrangementViewController`.
+
 ## Common Traps
 - Debugging animation symptoms before verifying identity semantics.
 - Blaming self-sizing when the real problem is a mutable hash implementation.
 - Fixing keyboard overlap with more notifications instead of better constraints.
 - Resetting one reused subview manually while leaving other visual state behind.
+- Treating iOS 13 fallback code as required for current iOS 15 baseline work.

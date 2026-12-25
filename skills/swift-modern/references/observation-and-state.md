@@ -33,8 +33,10 @@ final class CounterModel {
 ```
 
 ## State ownership tradeoffs
-- `@State`: view-local value owned by a single view instance.
+- `@State`: view-local value owned by a single view instance. After building with Xcode 27, `@State` is a macro and class instances stored in `@State` initialize lazily once per view lifetime.
 - For view-owned `@Observable` models, anchor the model lifetime in the owning view and pass `@Bindable` or direct references downward instead of recreating the model in child views.
+- On iOS 27, use `withContinuousObservation` when non-SwiftUI code must keep watching an `@Observable` model. Store the returned tracking token for the observer lifetime.
+- On iOS 26 and later, `Observations` can stream transactional `@Observable` changes as an `AsyncSequence`.
 - `@StateObject`: use when the view owns an `ObservableObject`-based reference in older observation code.
 - `@Bindable`: view-facing binding into an `@Observable` model.
 - `@Environment`: shared dependencies or models injected down the tree.

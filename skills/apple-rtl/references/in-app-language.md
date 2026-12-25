@@ -23,7 +23,7 @@
 
 局部覆盖和资源切换不会更改 `UIApplication.shared.userInterfaceLayoutDirection` 或 `NSApp.userInterfaceLayoutDirection`，也不会切换系统进程的语言。系统控件、系统提供的文案和以应用级方向为输入的第三方控件，可能和业务界面的语言或方向不同。逐一验证需要依赖的组件。
 
-用户语言偏好优先读 `Locale.preferredLocales`（iOS 26+ / macOS 26+ 等）；该值已计入每 App 语言覆盖。`Locale.preferredLanguages` 仍可用，但 Apple 表示未来可能弃用。
+用户语言偏好优先读 `Locale.preferredLocales`（iOS 26+ / macOS 26+ 等）；该值已计入每 App 语言覆盖。`Locale.preferredLanguages` 目前仍可用且文档未标记弃用，但 Apple 在 WWDC25 表示未来可能弃用。
 
 ## UIKit 方向覆盖
 

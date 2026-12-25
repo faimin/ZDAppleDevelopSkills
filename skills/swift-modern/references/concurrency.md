@@ -62,6 +62,8 @@ func endpointURL(forUserID id: String) throws -> URL {
 ## Cancellation
 Cancellation is cooperative. Check for it in long-running work, propagate it through bridges, and avoid swallowing `CancellationError`.
 
+On Swift 6.4, `defer` can call async functions, and `withTaskCancellationShield` can keep a short cleanup region running after cancellation. Use the shield only to finish or roll back work that already started. Do not wrap ordinary business logic in a shield.
+
 ```swift
 func search(query: String) async throws -> [String] {
     try Task.checkCancellation()
@@ -97,6 +99,8 @@ final class ProfileModel {
 - `struct` and immutable value types are the easiest `Sendable` building blocks.
 - Reference types crossing task boundaries need clear isolation or immutable thread-safe storage.
 - `@unchecked Sendable` is a last resort that requires a real thread-safety proof.
+- On Swift 6.4, prefer `weak let` when a weak stored property was the only reason for `@unchecked Sendable`.
+- Use `~Sendable` when a type must explicitly opt out of sendability without blocking sendable subclasses.
 - If a call crosses an actor boundary, both the parameter and result types must satisfy the boundary.
 
 ## Common traps

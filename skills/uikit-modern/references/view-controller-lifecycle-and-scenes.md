@@ -6,12 +6,15 @@ Use this reference when behavior depends on foreground activation, window owners
 - A bug appears only after backgrounding, foregrounding, external display use, or multiple windows.
 - Controllers are doing work in the wrong lifecycle method.
 - A container controller is embedding children and state propagation is unclear.
+- An app built with the iOS 27 SDK fails to launch, or still uses app-delegate UI lifecycle callbacks.
 
 ## Modern Lifecycle Rules
-- Treat the iOS 13 scene model as the baseline: app-level setup and scene-level UI ownership are separate.
+- Treat the scene model as required: app-level setup and scene-level UI ownership are separate.
+- Apps built with the iOS 27 SDK must adopt the scene-based life cycle or they fail to launch.
+- After scene adoption, UIKit no longer calls `applicationDidBecomeActive(_:)`, `applicationWillResignActive(_:)`, `applicationDidEnterBackground(_:)`, or `applicationWillEnterForeground(_:)`. Move that work to the matching scene callbacks.
 - Put one-time view creation in `viewDidLoad`.
 - Put layout-dependent adjustments in `viewDidLayoutSubviews` or later when geometry matters.
-- Use appearance callbacks for visible-state work, and scene activation state for foreground or background behavior. Prefer `viewIsAppearing(_:)` on iOS 13+ when work must run during every appearance before the transition finishes; keep `viewDidAppear(_:)` for work that should wait until presentation, animation, or containment is fully settled.
+- Use appearance callbacks for visible-state work, and scene activation state for foreground or background behavior. Prefer `viewIsAppearing(_:)` when work must run during every appearance before the transition finishes; keep `viewDidAppear(_:)` for work that should wait until presentation, animation, or containment is fully settled.
 - Respect containment boundaries: parent controllers own child installation and lifecycle forwarding.
 
 ## Example
@@ -39,9 +42,16 @@ final class HostViewController: UIViewController {
 `viewIsAppearing(_:)` is the better default here because the example is about refreshing visible child state during each appearance pass, not about waiting until a presentation animation fully completes. If the refresh depends on final presentation completion, `viewDidAppear(_:)` is still the right callback.
 
 ## Scene Model Notes
-- `UIApplicationDelegate` handles app-wide concerns.
+- `UIApplicationDelegate` handles app-wide concerns such as process launch and scene configuration.
 - `UISceneDelegate` and scene-owned objects handle window setup and scene transitions.
 - When behavior depends on whether UI is active, inspect the scene activation state instead of assuming a single foreground window.
+- If the app needs aggregate process state across scenes, use `UIApplication` notifications rather than a single scene callback.
+- External noninteractive display content on iOS 27 is registered with `UISceneAccessory`, not by waiting for the system to offer that scene automatically.
+
+## Adaptivity Notes
+- Do not size layout from `UIScreen.main`. Use the current view, superview, or `windowScene.effectiveGeometry`.
+- Do not use `userInterfaceIdiom` or interface orientation for layout. Prefer size classes.
+- When scene geometry changes, implement `windowScene(_:didUpdateEffectiveGeometry:)` if the controller needs more than ordinary view layout.
 
 ## Multi-Window Awareness
 - Do not store window-specific UI assumptions in global singletons.
@@ -56,3 +66,4 @@ final class HostViewController: UIViewController {
 - Assuming app foreground implies the relevant scene is active.
 - Accessing a single shared window in code paths that may run under multiple scenes.
 - Forgetting containment lifecycle calls, leaving child controllers half-installed.
+- Shipping an iOS 27 SDK build that still uses only the app-delegate life cycle.

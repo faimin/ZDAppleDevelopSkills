@@ -18,6 +18,12 @@
       "prompt": "Explain how Objective-C message forwarding works and when to use forwarding instead of just implementing the selector directly.",
       "expected_output": "Routes to message forwarding guidance.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Our Objective-C UIKit app built with the iOS 27 SDK no longer launches. The window is still created in application:didFinishLaunchingWithOptions:. What should we change?",
+      "expected_output": "Routes to iOS 27 UIKit guidance: adopt scene-based lifecycle, create the window on the scene, and stop relying on app-delegate UI callbacks.",
+      "files": []
     }
   ]
 }

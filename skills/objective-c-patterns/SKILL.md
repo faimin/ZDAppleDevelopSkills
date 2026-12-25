@@ -14,6 +14,7 @@ Use this skill when the task involves Objective-C language behavior rather than 
 - Choosing between delegates, blocks, target-action, KVO, or runtime hooks
 - Evaluating swizzling, forwarding, associated objects, or other dynamic behavior
 - Designing Objective-C and Swift boundaries for mixed-language codebases
+- Updating Objective-C UIKit apps for iOS 27 scene lifecycle, launch screens, or deprecated UIKit APIs
 
 Start with the router, then open only the references needed for the current question.
 
@@ -37,6 +38,7 @@ Start with the router, then open only the references needed for the current ques
 - Route bridging questions to the interop reference before proposing mixed-language APIs.
 - Keep dynamic behavior local and easy to remove. If a pattern cannot be explained in a few sentences, it is probably the wrong default.
 - For crash or leak triage, confirm the symptom first, then narrow to ownership, threading, or runtime mutation before editing code.
+- When the task touches UIKit app structure, read `references/uikit-ios27.md` before proposing Objective-C UIKit changes.
 
 ## Topic Router
 
@@ -51,6 +53,7 @@ Consult the matching reference before giving implementation advice:
 | Coding conventions, getter patterns, delegate guards | `references/coding-conventions.md` |
 | Queues, locks, legacy async work | `references/threading-and-gcd.md` |
 | Swift bridging boundaries | `references/objc-swift-interop.md` |
+| iOS 27 UIKit lifecycle, launch screen, deprecated APIs | `references/uikit-ios27.md` |
 | Crash and leak triage | `references/diagnostics.md` |
 
 ## Memory Checklist
@@ -109,3 +112,4 @@ Typical loop shapes:
 - Mixing KVO, manual ivar mutation, and direct setter bypasses without understanding notification behavior.
 - Exposing Swift generics, structs, or async-only APIs directly to Objective-C callers that cannot consume them safely.
 - Treating intermittent crashes as "ARC bugs" before checking lifetime, queueing, and swizzle interactions.
+- Swizzling app-delegate foreground callbacks instead of moving that work to `UISceneDelegate` for iOS 27 SDK builds.

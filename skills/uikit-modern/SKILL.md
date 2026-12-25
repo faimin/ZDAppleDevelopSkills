@@ -1,6 +1,6 @@
 ---
 name: uikit-modern
-description: Use when building, reviewing, or modernizing UIKit screens for iOS 13 through iOS 26 — including adding new features to existing pages. Especially for collection views, diffable data sources, compositional layout, keyboard-safe layout, scenes, and modern presentation patterns.
+description: Use when building, reviewing, or modernizing UIKit screens for iOS 15 through iOS 27 — including adding new features to existing pages. Especially for collection views, diffable data sources, compositional layout, keyboard-safe layout, scenes, resizable iPhone layouts, and modern presentation patterns.
 ---
 
 # UIKit Modern
@@ -8,25 +8,34 @@ description: Use when building, reviewing, or modernizing UIKit screens for iOS 
 ## When to Use
 - Building or refactoring UIKit screens that show lists, grids, sidebars, settings, or mixed-content dashboards.
 - Replacing `reloadData`, manual index-path bookkeeping, or large delegate trees with a safer state-driven collection view setup.
-- Migrating from custom cells that mutate subviews directly toward registrations, content configurations, and list configurations when platform support allows.
+- Migrating from custom cells that mutate subviews directly toward registrations, content configurations, and list configurations.
 - Fixing keyboard overlap, sheet behavior, scene lifecycle bugs, or presentation flows that rely on outdated assumptions.
 - Reviewing UIKit code for modern API adoption, especially when `UICollectionView` can unify list and grid behavior.
+- Updating an app for iOS 27 scene lifecycle, resizable iPhone windows, iPhone Mirroring, or iPhone Duo layouts.
 
 Do not treat `UITableView` as obsolete. It remains acceptable when list behavior is simple, the code is already stable, and collection-view-only features are not needed.
+
+Current baseline:
+- Xcode 26 and Xcode 27 list iOS 15 as the lowest deployment target for App Store Connect uploads. Xcode 27 supports iOS 15 through iOS 27.
+- Starting April 2027, App Store Connect requires iOS and iPadOS apps to be built with the iOS 27 SDK and to target iOS 15 or later.
+- Treat iOS 15 as the current default minimum. Keep iOS 13 or iOS 14 fallback guidance only for historical notes.
 
 ## Operating Rules
 - Prefer `UICollectionView` for new list, grid, and mixed-content work unless a stable `UITableView` is clearly the simpler fit.
 - For multi-section lists, grids, dashboards, sidebars, and expandable content, default to `UICollectionView` with diffable data source and compositional layout.
 - Prefer `UICollectionViewDiffableDataSource` and `NSDiffableDataSourceSnapshot` over manual `dataSource` bookkeeping for modern state-driven lists.
-- Prefer `UICollectionView.CellRegistration`, `UICollectionView.SupplementaryRegistration`, `UIListContentConfiguration`, and `UIBackgroundConfiguration` over manual subview mutation when available. For older deployment targets or untouched legacy screens, keep fallback registration and reuse code isolated.
-- Use `UICollectionLayoutListConfiguration` for standard list surfaces before building custom row chrome when the deployment target and screen requirements allow it.
+- Prefer `UICollectionView.CellRegistration`, `UICollectionView.SupplementaryRegistration`, `UIListContentConfiguration`, and `UIBackgroundConfiguration` over manual subview mutation.
+- Use `UICollectionLayoutListConfiguration` for standard list surfaces before building custom row chrome.
 - Model diffable identity explicitly. Item identifiers must be stable across updates and must not depend on display order.
+- Prefer `reconfigureItems(_:)` for same-identity content refreshes.
 - Prefer `UIControl`-based tappable surfaces or built-in collection view selection over attaching `UITapGestureRecognizer` to plain container views.
 - Prefer directional constraints such as `leadingAnchor` and `trailingAnchor` over `leftAnchor` and `rightAnchor`.
 - Prefer `UILayoutGuide` over spacer `UIView` instances for auxiliary layout structure.
-- Use `UIKeyboardLayoutGuide` and safe-area-aware constraints when available, then fall back to keyboard notifications for older targets or legacy container hierarchies.
-- Treat scene activation and view controller containment as first-class lifecycle boundaries. Do not assume a single window or a single foreground scene.
-- Treat newer sheet APIs and other post-iOS-13 conveniences as preferred upgrades, not baseline assumptions. Keep fallback paths small and isolated when modern APIs cannot be adopted in one pass.
+- Use `UIKeyboardLayoutGuide` and safe-area-aware constraints. Keep keyboard-notification code only when a legacy container cannot express the layout with the guide.
+- Treat scene activation and view controller containment as first-class lifecycle boundaries. Apps built with the iOS 27 SDK must adopt the scene-based life cycle or they fail to launch.
+- Drive layout from size classes, trait collections, and the current view or scene geometry. Do not use `UIScreen.main`, `userInterfaceIdiom`, or interface orientation for layout decisions.
+- Treat newer sheet APIs as the iOS 15 baseline. Keep fallback paths only for untouched legacy screens that the current task is not modernizing.
+- Verify that apps built with the iOS 27 SDK include a launch screen key in `Info.plist`.
 
 ## Task Workflow
 1. Classify the screen: simple stable table, modern list, mixed list/grid, or fully custom layout.
@@ -35,7 +44,8 @@ Do not treat `UITableView` as obsolete. It remains acceptable when list behavior
 4. Define section and item identity before wiring data source updates.
 5. Choose registrations and content configurations before writing custom cell subclasses.
 6. Add keyboard, lifecycle, and presentation handling with scene-safe and containment-safe boundaries.
-7. Run the modernization checklist and quick diagnostics before shipping.
+7. Audit iOS 27 adaptivity: scene lifecycle, launch screen, size classes, and reserved regions when the app can run on iPhone Duo.
+8. Run the modernization checklist and quick diagnostics before shipping.
 
 ## Topic Router
 Use the matching reference for the active problem:
@@ -48,10 +58,10 @@ Use the matching reference for the active problem:
 | List APIs, accessories, and row configurations | `references/list-configurations.md` |
 | Keyboard-safe layout and text input flow | `references/keyboard-and-input.md` |
 | Scene model, lifecycle entry points, containment | `references/view-controller-lifecycle-and-scenes.md` |
-| Navigation stacks, sheets, popovers | `references/navigation-and-presentation.md` |
+| Navigation stacks, sheets, popovers, bars | `references/navigation-and-presentation.md` |
 | Symptom-driven debugging for modern UIKit | `references/diagnostics.md` |
 
-For version-specific adoption and compatibility questions, also consult `references/ios-version-features/ios-13.md` through `references/ios-version-features/ios-26.md`.
+For version-specific adoption and compatibility questions, also consult `references/ios-version-features/ios-15.md` through `references/ios-version-features/ios-27.md`. Historical notes for iOS 13 and iOS 14 remain available, but they are not the current iOS 15 baseline.
 
 ## Modernization Checklist
 - [ ] New complex list or grid work uses `UICollectionView` by default.
@@ -62,9 +72,11 @@ For version-specific adoption and compatibility questions, also consult `referen
 - [ ] Cells use registrations and content/background configurations unless a custom view hierarchy is truly required.
 - [ ] Tappable surfaces use `UIControl` or built-in list selection semantics instead of gesture recognizers on passive container views.
 - [ ] Auto Layout uses directional anchors and `UILayoutGuide` helpers where spacer views would otherwise be empty structure.
-- [ ] Keyboard handling uses `UIKeyboardLayoutGuide` when available, with an explicit fallback for older targets if the screen edits text.
-- [ ] Scene activation, foreground/background assumptions, and multi-window behavior were checked.
-- [ ] Navigation choice matches intent: push for drill-down, sheet for focused tasks, popover for anchored secondary work, with pre-detent sheet fallback where needed.
+- [ ] Keyboard handling uses `UIKeyboardLayoutGuide`.
+- [ ] Scene lifecycle is adopted; the app does not rely on app-delegate UI lifecycle callbacks.
+- [ ] Layout uses size classes and local geometry instead of `UIScreen.main`, idiom, or orientation.
+- [ ] Apps built with the iOS 27 SDK include a launch screen.
+- [ ] Navigation choice matches intent: push for drill-down, sheet for focused tasks, popover for anchored secondary work.
 - [ ] Table views kept in place only when the simpler surface is still the right tradeoff.
 
 ## Quick Diagnostics
@@ -75,6 +87,8 @@ For version-specific adoption and compatibility questions, also consult `referen
 | Grid clips or self-sizing is erratic | Layout dimensions or estimated sizing assumptions are wrong | `references/compositional-layout.md` |
 | Keyboard covers controls | Constraints ignore `UIKeyboardLayoutGuide` or scroll coordination is incomplete | `references/keyboard-and-input.md` |
 | Screen logic breaks after scene changes | Lifecycle work lives in the wrong entry point or ignores activation state | `references/view-controller-lifecycle-and-scenes.md` |
+| App built with the iOS 27 SDK fails to launch | Scene-based life cycle is missing | `references/view-controller-lifecycle-and-scenes.md` |
+| Layout breaks in iPhone Mirroring or on iPad | Code still reads idiom, orientation, or `UIScreen.main` | `references/ios-version-features/ios-27.md` |
 | Navigation stack duplicates screens or dismisses oddly | Push and sheet responsibilities are mixed or presentation context is wrong | `references/navigation-and-presentation.md` |
 
 ## Common Mistakes
@@ -85,4 +99,6 @@ For version-specific adoption and compatibility questions, also consult `referen
 - Assuming `viewDidLoad` or app delegate callbacks fully describe runtime lifecycle in a scene-based app.
 - Replacing every `UITableView` on principle instead of only where collection-view-based modernization materially improves correctness or flexibility.
 - Reading `UIScreen.main.bounds` for layout sizing when `UIView` geometry, safe area layout guides, or trait collections should drive measurements.
+- Checking `userInterfaceIdiom` or interface orientation to decide layout in a resizable iPhone app.
 - Hard-coding point or pixel size constants instead of respecting Dynamic Type, content size categories, and system layout metrics.
+- Writing new iOS 13 or iOS 14 fallbacks when the current default minimum is iOS 15.

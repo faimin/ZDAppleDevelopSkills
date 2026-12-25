@@ -68,7 +68,7 @@ manager.$playlist
     .store(in: &cancellables)
 ```
 
-**Correct — no retain cycle (iOS 14+):**
+**Correct — no retain cycle (available on the current iOS 15 baseline):**
 ```swift
 manager.$playlist.assign(to: &$playlist)
 ```

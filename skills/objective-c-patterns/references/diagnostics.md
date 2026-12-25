@@ -66,3 +66,4 @@ If swizzle collision is plausible, inspect all categories touching the same sele
 - Fixing leaks by manually niling random references instead of removing the ownership loop
 - Assuming the most recent code change is the true lifetime owner
 - Ignoring swizzles and forwarding layers during crash triage because they are "infrastructure"
+- An iOS 27 SDK build fails to launch because the app still uses only the app-delegate life cycle. See `references/uikit-ios27.md`.

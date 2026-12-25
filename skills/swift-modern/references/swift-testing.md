@@ -104,6 +104,12 @@ func actorState() async {
 - Await actor state directly instead of smuggling state through detached helpers or sleeps.
 - Use confirmation-style async expectations when the test is driven by callbacks, notifications, or multiple events.
 
+## Swift 6.4 Interop
+- XCTest assertions called from a Swift Testing test now report as test issues.
+- `#expect` and related Swift Testing APIs can be called from XCTest helpers during migration.
+- Failed expectations can customize displayed values with `CustomTestReflectable`.
+- On Apple platforms, attachments can use types that conform to `Transferable`.
+
 ## Migration Pitfalls
 - Porting XCTest naming, inheritance, and setup habits mechanically instead of adopting `@Test`, value-oriented suites, and focused fixtures.
 - Replacing every `XCTAssert*` call one-for-one without using `#require` or typed `#expect(throws:)` where diagnostics improve.

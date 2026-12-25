@@ -63,6 +63,10 @@ enum TokenError: Error {
 
 For multi-event delegates or notification-style APIs, prefer `AsyncStream` or a dedicated adapter object.
 
+## Module selectors and availability
+- When two imported modules export the same name, use a module selector such as `ModuleA::Symbol` instead of renaming types at the call site.
+- When several Apple platforms share the same OS version, prefer `@available(anyAppleOS 27, *)` and then add platform-specific carve-outs only where needed.
+
 ## Common traps
 - Marking large Swift types `@objcMembers` when only one or two APIs need Objective-C visibility.
 - Adding `dynamic` out of habit instead of proving the runtime behavior needs it.

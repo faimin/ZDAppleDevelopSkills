@@ -4,19 +4,25 @@
     {
       "id": 1,
       "prompt": "Refactor this legacy collection view controller from manual flow layout and reloadData calls to a modern UIKit approach.",
-      "expected_output": "Routes to collection view modernization, diffable data source, and compositional layout guidance.",
+      "expected_output": "Routes to collection view modernization, diffable data source, and compositional layout guidance, using iOS 15 baseline APIs rather than iOS 13 fallbacks.",
       "files": []
     },
     {
       "id": 2,
       "prompt": "My form screen jumps under the keyboard. Show me the modern UIKit way to pin content above the keyboard on recent iOS versions.",
-      "expected_output": "Routes to keyboard and input guidance including UIKeyboardLayoutGuide.",
+      "expected_output": "Routes to keyboard and input guidance including UIKeyboardLayoutGuide as the iOS 15 baseline.",
       "files": []
     },
     {
       "id": 3,
-      "prompt": "What UIKit features from iOS 13 onward should I use for a settings screen with list cells, accessories, and contextual actions?",
-      "expected_output": "Routes to list configuration and version feature guidance.",
+      "prompt": "What UIKit features from iOS 15 onward should I use for a settings screen with list cells, accessories, and contextual actions?",
+      "expected_output": "Routes to list configuration and version feature guidance for the current iOS 15 baseline.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Our iPhone app built with the iOS 27 SDK no longer launches, and the layout breaks in iPhone Mirroring. What should we check first?",
+      "expected_output": "Routes to scene lifecycle and iOS 27 notes: require scene-based lifecycle, stop using UIScreen.main, idiom, and orientation for layout.",
       "files": []
     }
   ]

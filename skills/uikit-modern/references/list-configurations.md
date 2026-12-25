@@ -8,13 +8,13 @@ Use this reference when a collection view should behave like a modern UIKit list
 - Standard accessories, contextual menus, or swipe actions matter more than bespoke cell layout.
 
 ## Preferred Choices
-- Use `UICollectionLayoutListConfiguration` for list layout when available.
-- Use `UIListContentConfiguration` for text and image content when available.
+- Use `UICollectionLayoutListConfiguration` for list layout.
+- Use `UIListContentConfiguration` for text and image content.
 - Use accessories for disclosure indicators, checkmarks, reorder controls, and custom aligned views.
 - Keep content and background responsibilities separate with `contentConfiguration` and `backgroundConfiguration`.
 - Prefer `UICollectionView` list interactions, `UIControl`, or `UIButton` for tappable affordances instead of attaching `UITapGestureRecognizer` to passive row subviews.
 - Use the collection view delegate for `UIContextMenuConfiguration` instead of attaching an unsupported menu API directly to `UICollectionViewListCell`.
-- Prefer `UICollectionView.CellRegistration`, `UICollectionLayoutListConfiguration`, `UIListContentConfiguration`, and `UIBackgroundConfiguration` on iOS 14 and later. On iOS 13, fall back to explicit cell registration, custom cell configuration, and compositional sections built without list conveniences.
+- Prefer `UICollectionView.CellRegistration`, `UICollectionLayoutListConfiguration`, `UIListContentConfiguration`, and `UIBackgroundConfiguration`. These APIs are available on the current iOS 15 baseline.
 
 ## Example
 
@@ -68,7 +68,7 @@ func collectionView(
 - `UILayoutGuide`: preferred for spacer, alignment, or grouping structure when no actual view needs to render.
 
 ## Availability Note
-- `UICollectionView.CellRegistration`, `UICollectionLayoutListConfiguration`, `UIListContentConfiguration`, and `UIBackgroundConfiguration` are iOS 14+ conveniences. For iOS 13 fallback code, keep reuse identifiers, cell subclasses, and manual background or content setup localized so the upgrade path stays clear.
+- `UICollectionView.CellRegistration`, `UICollectionLayoutListConfiguration`, `UIListContentConfiguration`, and `UIBackgroundConfiguration` are baseline APIs on the current iOS 15 minimum.
 
 ## Common Traps
 - Mutating labels and image views directly without resetting state for reuse.

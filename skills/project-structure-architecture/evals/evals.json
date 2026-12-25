@@ -42,6 +42,12 @@
       "prompt": "For a segmented paging screen, should the Swift module use JXSegmentedView and the Objective-C module use JXCategoryView? Also, should feature assets and strings stay in the module bundle or the main bundle?",
       "expected_output": "Routes to library and structure guidance that recommends JXSegmentedView for Swift, JXCategoryView for Objective-C, `.xcstrings` catalogs, and feature-owned resource bundles instead of defaulting to the main bundle.",
       "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "We are starting a new App Store iOS app. What minimum deployment target should we use, and should new process-launch helpers wrap NSTask or a third-party library?",
+      "expected_output": "Routes to architecture and library-selection guidance: iOS 15 default minimum, prefer Apple APIs and Subprocess over a new third-party process helper.",
+      "files": []
     }
   ]
 }

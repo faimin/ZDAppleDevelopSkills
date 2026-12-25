@@ -69,6 +69,7 @@ description: Use when adapting or debugging right-to-left (RTL) UI on Apple plat
 | macOS 工具栏或表格列未镜像 | 自定义 `NSToolbar` / `NSTableView` 未按 App 方向处理 | `references/appkit.md` |
 | SwiftUI 自定义布局在 RTL 下左右反了两次 | `placeSubviews` 后又按 `layoutDirection` 手动翻转 | `references/swiftui.md` |
 | iPhone Duo 遮挡区在 RTL 对不齐 | 自定义布局未翻转，却用了已镜像的 reserved region 坐标 | `references/platforms.md` |
+| 双向选区删错字或只改了 `selectedRange` | 仍使用已弃用的单一选区 API | `references/uikit.md` |
 
 ## Common Mistakes
 - 用 `leftAnchor` / `rightAnchor` 表达阅读顺序，或用 leading/trailing 表达物理左右。
@@ -83,4 +84,6 @@ description: Use when adapting or debugging right-to-left (RTL) UI on Apple plat
 - [Apple HIG — Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left)
 - [WWDC22 Get it right (to left)](https://developer.apple.com/videos/play/wwdc2022/10107/)
 - [WWDC25 Enhance your app’s multilingual experience](https://developer.apple.com/videos/play/wwdc2025/222/)
+- [Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)
+- [WWDC26 Modernize your UIKit app](https://developer.apple.com/videos/play/wwdc2026/278/)
 - 原始实践笔记：[songgeb《iOS App支持设置RTL语言的实践》](https://juejin.cn/post/7699298755564240936)

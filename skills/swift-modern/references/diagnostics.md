@@ -68,6 +68,11 @@ What to check:
 - Is the `AnyCancellable` stored for the right lifetime?
 - Should the operation be `async throws` instead of a publisher at all?
 
+## Swift 6.4 diagnostics
+- Optional existentials such as `some Rocket?` no longer need extra parentheses.
+- A silently ignored error from a concurrency task now produces a warning. Handle the error or keep the task and inspect it later.
+- Use `@diagnose` only when a warning must be controlled on one declaration. Do not use it to hide a design problem.
+
 ## Common traps
 - Silencing warnings with `nonisolated(unsafe)` or `@unchecked Sendable` without a real safety case.
 - Looking only at the failing property instead of the full isolation path that reaches it.

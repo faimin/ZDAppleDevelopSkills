@@ -12,7 +12,7 @@ Use this reference when a list or grid needs safe animated updates without manua
 - Item identifiers must be stable and unique. Prefer business identity such as a database ID or UUID.
 - Do not include mutable display fields in `Hashable` if identity should survive text or badge changes.
 - Use targeted item or section updates when possible instead of rebuilding unrelated parts of the snapshot.
-- Treat newer convenience APIs as opt-in upgrades, not baseline-safe guidance for the full iOS 13 through iOS 26 span.
+- On the current iOS 15 baseline, prefer cell registrations and `reconfigureItems(_:)` for same-identity content refreshes.
 
 ## Example
 
@@ -44,43 +44,27 @@ dataSource.apply(snapshot, animatingDifferences: true)
 
 ## Update Patterns
 - Initial load: build all sections, then append items per section.
-- Item content change with same identity: update the backing model, then use `reconfigureItems(_:)` on iOS 15+ or `reloadItems(_:)` on iOS 13 and iOS 14 as the compatible fallback.
+- Item content change with same identity: update the backing model, then use `reconfigureItems(_:)`.
 - Section replacement: delete old items or sections explicitly, then append the new structure.
 - Filtering or sorting: produce the new ordered identifiers and apply one snapshot; avoid mixing manual view mutations with diffable updates.
 
 ## Data Source Example
 
 ```swift
-let dataSource: UICollectionViewDiffableDataSource<Section, Contact>
-
-if #available(iOS 14.0, *) {
-    dataSource = UICollectionViewDiffableDataSource<Section, Contact>(
-        collectionView: collectionView
-    ) { collectionView, indexPath, contact in
-        collectionView.dequeueConfiguredReusableCell(
-            using: registration,
-            for: indexPath,
-            item: contact
-        )
-    }
-} else {
-    collectionView.register(ContactCell.self, forCellWithReuseIdentifier: ContactCell.reuseIdentifier)
-    dataSource = UICollectionViewDiffableDataSource<Section, Contact>(
-        collectionView: collectionView
-    ) { collectionView, indexPath, contact in
-        let cell = collectionView.dequeueReusableCell(
-            withReuseIdentifier: ContactCell.reuseIdentifier,
-            for: indexPath
-        ) as? ContactCell
-        cell?.configure(with: contact)
-        return cell
-    }
+let dataSource = UICollectionViewDiffableDataSource<Section, Contact>(
+    collectionView: collectionView
+) { collectionView, indexPath, contact in
+    collectionView.dequeueConfiguredReusableCell(
+        using: registration,
+        for: indexPath,
+        item: contact
+    )
 }
 ```
 
 ## Availability Notes
-- `UICollectionView.CellRegistration` and `dequeueConfiguredReusableCell(using:for:item:)` are iOS 14+ conveniences. For iOS 13, register a reuse identifier and configure a classic cell subclass or contained content view explicitly.
-- `reconfigureItems(_:)` is a targeted content refresh API for iOS 15+. If the deployment target includes iOS 13 or iOS 14, teach `reloadItems(_:)` as the fallback refresh path.
+- `UICollectionView.CellRegistration`, `dequeueConfiguredReusableCell(using:for:item:)`, and `reconfigureItems(_:)` are available on the current iOS 15 baseline.
+- Use `reloadItems(_:)` only when reconfigure is not the right semantic, such as when the cell type itself must be replaced.
 
 ## Identity Modeling Guidance
 - Good identity: `contact.id`, `message.serverID`, `photo.assetIdentifier`.

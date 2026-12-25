@@ -7,6 +7,7 @@ Use this reference when choosing how Apple app projects should add, version, and
 - Prefer Swift Package Manager first.
 - Add a dependency only when system APIs or existing project utilities are insufficient.
 - Keep the dependency graph shallow; every new package adds review, update, and integration cost.
+- On Swift 6.4 and Xcode 27, SwiftPM uses Swift Build as the default build platform. Evaluate CI caches and cross-platform package builds against that default.
 
 ## Choose Swift Package Manager When
 

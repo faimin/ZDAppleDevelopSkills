@@ -86,7 +86,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 
 ### 1. `uikit-modern`
 
-聚焦 UIKit，尤其是 iOS 13 之后的现代 UIKit 写法。
+聚焦 UIKit，覆盖 iOS 15 到 iOS 27 的现代写法。当前默认最低支持 iOS 15。
 
 适用场景：
 
@@ -124,7 +124,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 
 ### 3. `swift-modern`
 
-处理 Swift 4.2–6.x 范围内的现代 Swift 开发问题。
+处理 Swift 4.2–6.4 范围内的现代 Swift 开发问题。
 
 适用场景：
 

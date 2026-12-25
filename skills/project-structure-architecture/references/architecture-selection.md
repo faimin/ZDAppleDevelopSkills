@@ -428,7 +428,7 @@ Core rules:
 - ViewModels must NOT import SwiftUI — `import Foundation` only
 - One ViewModel per screen, not per view
 - Dependencies injected via init, not created internally
-- Use `@Observable` for iOS 17+ targets; fall back to `ObservableObject` only for iOS 16
+- Use `@Observable` for iOS 17+ targets; fall back to `ObservableObject` on iOS 15 and iOS 16
 
 Risks:
 - view models can become dumping grounds if state, navigation, and service orchestration are not split carefully

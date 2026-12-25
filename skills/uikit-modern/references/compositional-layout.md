@@ -44,6 +44,7 @@ private func makeLayout() -> UICollectionViewLayout {
 - `NSCollectionLayoutGroup`: arranges one or more items horizontally, vertically, or with nesting.
 - `NSCollectionLayoutSection`: adds spacing, scrolling behavior, and supplementary or decoration items.
 - `UICollectionViewCompositionalLayout`: combines sections, often with a section provider closure.
+- On iOS 27, `UICollectionViewCompositionalLayoutSectionProvider` closures participate in automatic observation tracking, so layouts can invalidate when observed model state changes.
 
 ## Estimated Sizing
 - Use `.estimated(...)` when text or dynamic content changes height.

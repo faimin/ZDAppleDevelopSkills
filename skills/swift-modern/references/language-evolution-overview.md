@@ -15,7 +15,7 @@ Use this file when you need a migration map from older Swift to the modern basel
 - Treat Swift 6 strictness as a design signal. Fix the model instead of suppressing warnings.
 - Use the per-version notes for exact release details when availability, diagnostics, or migration behavior changed.
 
-## Timeline: Swift 4.2 to 6.3
+## Timeline: Swift 4.2 to 6.4
 - Swift 4.2: transitional baseline before ABI stability; older collection and standard library naming still common.
 - Swift 5.0: ABI stability on Apple platforms, `Result`, dynamic callable support, and a stable standard library era.
 - Swift 5.1: property wrappers and opaque result types (`some`) become mainstream.
@@ -32,16 +32,18 @@ Use this file when you need a migration map from older Swift to the modern basel
 - Swift 6.1: migration continues with better diagnostics and ecosystem adaptation.
 - Swift 6.2: approachable concurrency, caller-context async execution, and low-level memory APIs reshape modern guidance.
 - Swift 6.3: interoperability, build tooling, and optimization control broaden Swift's reach beyond traditional app code.
+- Swift 6.4: everyday syntax, cancellation cleanup, `anyAppleOS` availability, Swift Testing interop, and SwiftPM’s Swift Build default.
 
 ## Supplemental Sources
 Use these alongside the local version notes when the task explicitly asks for release-by-release feature coverage:
 
-- Swift 4.2 to 6.1 overview: `https://www.whatsnewinswift.com/?from=4.2&to=6.1`
-- Swift 6.2 summary: `https://juejin.cn/post/7546908230271975451`
-- Swift 6.3 summary: `https://juejin.cn/post/7620661836632424483`
+- Swift 6.2: `https://www.swift.org/blog/swift-6.2-released/`
+- Swift 6.3: `https://www.swift.org/blog/swift-6.3-released/`
 - Swift 6.3 Embedded Swift notes: `https://www.swift.org/blog/embedded-swift-improvements-coming-in-swift-6.3/`
+- Swift 6.4: `https://www.swift.org/blog/swift-6.4-released/`
+- WWDC26 What’s new in Swift: `https://developer.apple.com/videos/play/wwdc2026/262/`
 
-Prefer Swift.org release posts when an official source exists, and use the supplemental articles to fill migration-oriented examples or condensed release summaries.
+Prefer Swift.org and Apple developer sources. Do not treat third-party summaries as the first source when an official release post exists.
 
 ## Migration priorities
 1. Syntax and standard library cleanup.

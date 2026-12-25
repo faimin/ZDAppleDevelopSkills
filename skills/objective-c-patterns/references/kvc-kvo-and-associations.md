@@ -8,6 +8,7 @@ Use these tools when you need key-based access, observation of Objective-C prope
 
 - Prefer normal property access over KVC when the property is known at compile time.
 - Prefer explicit callbacks, delegates, or modern observation wrappers before raw KVO for new design work.
+- In mixed Swift and Objective-C code, prefer Observation or typed notification messages for new state fan-out when the deployment target allows it.
 - Use associated objects for narrow metadata, not as a substitute for full object structure.
 
 ## KVC and Compliant Key Paths

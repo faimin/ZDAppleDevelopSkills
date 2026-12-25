@@ -25,7 +25,7 @@
 
 - `UILabel` / `UITextField` / `UITextView` 默认自然书写方向和自然对齐。需要尾部对齐时用代码设置，Interface Builder 没有单独的 trailing 按钮。
 - iOS 16+ 的 `UITextView` 默认 TextKit 2。访问 `layoutManager` 会退回 TextKit 1，并关闭 Natural Selection 等 TextKit 2 能力。自定义排版用 `textLayoutManager`。
-- iOS 26+ 双向文本选择使用 `selectedRanges`。`selectedRange` 在当前 SDK 已标记为将弃用，且只能表达单一连续区间。删除选区时按 `selectedRanges` 从后往前删。
+- iOS 26+ 双向文本选择使用 `selectedRanges`。`selectedRange` 在当前 SDK 已弃用，且只能表达单一连续区间。删除选区时按 `selectedRanges` 从后往前删。
 - 实现 `UITextViewDelegate` 时，优先 `textView(_:shouldChangeTextInRanges:replacementText:)` 和 `textView(_:editMenuForTextInRanges:suggestedActions:)`。
 - iOS 26+ 系统文本视图会按内容动态决定段落书写方向。自定义文本引擎需自行根据内容判断方向。
 
@@ -33,6 +33,12 @@
 
 - `imageFlippedForRightToLeftLayoutDirection()` 只是把 `flipsForRightToLeftLayoutDirection` 设为 `true`，不会立刻生成一张已翻转的位图。真正翻转发生在 `UIImageView` 处于 RTL 环境时。
 - `withHorizontallyFlippedOrientation()` 会立刻改 `imageOrientation`，与 RTL 无关，不要拿来做语言镜像。
+
+## iOS 27 布局与 Duo
+
+- 布局决策用 size class 和当前视图尺寸，不要用 `userInterfaceIdiom` 或 interface orientation。
+- iOS 27.1+ 自定义布局用 `reservedRegions(kind:options:)` 读取 `.occlusion` 和 `.division`。UIKit 返回的是视图坐标，不会像 SwiftUI 那样带 `layoutDirectionBehavior` 参数。RTL 下若自定义布局自己按 x 轴定位，先确认坐标是否已经跟随阅读方向，避免再镜像一次。
+- 竖向 bar 的 `verticalBarEdge` 返回 `.leading` 或 `.trailing`。阅读顺序相关的自定义控件按 leading/trailing 对齐；与机身结构对齐的竖向 bar 保持系统给出的边缘。
 
 ## 验收时额外检查
 

@@ -5,6 +5,8 @@ Use this reference when choosing third-party libraries for Apple app projects or
 ## Selection Rules
 
 - Prefer Apple system APIs when they fully cover the requirement.
+- Prefer official Swift packages such as `Subprocess` 1.0 for launching and streaming other processes instead of wrapping `Process` in a new third-party helper.
+- Prefer Foundation typed notifications, Observation, App Intents, and Foundation Models before adding overlapping third-party SDKs.
 - Add a library only for meaningful leverage: clearer architecture, lower defect risk, or missing platform capability.
 - Prefer widely used, maintained libraries with a narrow, well-understood role.
 - Avoid dependency sprawl: one good library in a category is better than overlapping stacks.

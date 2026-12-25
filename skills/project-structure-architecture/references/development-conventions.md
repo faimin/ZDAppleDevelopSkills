@@ -47,7 +47,7 @@ Use this reference when defining app-layer coding conventions, review rules, or 
 - Views own ephemeral UI state. Feature models own business state. Services do not own view state.
 - Prefer unidirectional data flow for complex features so ownership and mutation paths stay obvious.
 - In SwiftUI, choose the wrapper that matches ownership:
-  - `@State` for local value state.
+  - `@State` for local value state. After building with Xcode 27, class values stored in `@State` initialize once per view lifetime.
   - For view-owned `@Observable` models, keep the model lifetime anchored in the owning view and pass bindings or references downward from that owner.
   - `@StateObject` for view-owned reference state when the codebase still uses `ObservableObject`.
   - `@ObservedObject` or injected observable state when the view does not own the object.

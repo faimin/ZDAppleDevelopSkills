@@ -19,6 +19,8 @@ description: Use when organizing or standardizing an Apple app repository, choos
 - SwiftUI is a secondary UI layer; use it for new standalone screens when deployment target allows, but do not assume it as the primary stack.
 - Prefer `async`/`await` and structured concurrency for new Swift APIs; do not introduce new closure-first surfaces unless bridging older SDKs or Objective-C code.
 - Prefer SPM for first-party modules and third-party dependencies; use CocoaPods deliberately and record the constraint that justifies it.
+- Treat iOS 15 as the current default minimum deployment target. Xcode 26 and Xcode 27 list iOS 15 as the lowest deployment target for App Store Connect uploads. Starting April 2027, App Store Connect requires iOS apps to be built with the iOS 27 SDK and to target iOS 15 or later.
+- Prefer Apple system frameworks before third-party SDKs, including Foundation Models, App Intents, Observation, and SwiftPM packages such as `Subprocess` when those APIs cover the need.
 - Choose the smallest architecture that preserves state clarity, testability, and ownership boundaries.
 - Prefer Apple frameworks or existing repo utilities before adding a new third-party dependency.
 - Keep guidance app-first and open-source generic; do not assume proprietary backend, analytics, or internal platform layers.

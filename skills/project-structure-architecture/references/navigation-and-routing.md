@@ -286,6 +286,7 @@ Even then:
 - keep coordinator boundaries explicit
 - avoid giant coordinator objects that also become service locators
 - prefer typed route surfaces where possible
+- on iOS 27, keep navigation adaptive: do not branch the coordinator on `userInterfaceIdiom` or interface orientation; use size classes and the current container size, including iPhone Mirroring and iPhone Duo poses
 
 ## Review Heuristics
 

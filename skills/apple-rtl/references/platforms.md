@@ -5,7 +5,8 @@ HIG 写明 RTL 基础原则适用于 iOS、iPadOS、macOS、tvOS、visionOS 和 
 ## iOS / iPadOS
 - 主路径是 UIKit 或 SwiftUI。每 App 语言从 iOS 13 起可用。
 - 验收旋转、分屏、Slide Over、Stage Manager 和附加窗口。
-- iPhone Duo：系统导航栏、工具栏、标签栏会随阅读方向调整；与硬件对齐的竖向 bar 保持与机身结构的相对位置，不要为了 RTL 强行改到对侧。自定义布局读取 reserved regions 时，注意 SwiftUI 默认返回已镜像坐标。
+- iPhone Duo：系统导航栏、工具栏、标签栏会随阅读方向调整；与硬件对齐的竖向 bar 保持与机身结构的相对位置，不要为了 RTL 强行改到对侧。自定义布局读取 reserved regions 时，注意 SwiftUI 默认返回已镜像坐标；UIKit 的 `reservedRegions(kind:options:)` 返回视图坐标，需要按当前布局是否已镜像来决定是否再转换。
+- iOS 27 的可缩放窗口里，布局用 size class 和场景几何，不要用 orientation 或 idiom。
 
 ## macOS
 - AppKit 与 SwiftUI 可混用。窗口工具栏、菜单栏、侧边栏和交通灯在系统界面中会随 RTL 调整。

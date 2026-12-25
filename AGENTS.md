@@ -63,10 +63,15 @@ Triage rules:
 
 Key APIs introduced per iOS version. Use this to determine what is available at the project's deployment target.
 
+Current default minimum for this skill set: **iOS 15**. Xcode 26 and Xcode 27 list iOS 15 as the lowest deployment target for App Store Connect uploads. Starting April 2027, App Store Connect requires iOS apps built with the iOS 27 SDK and targeting iOS 15 or later.
+
 | iOS | Key additions |
 | --- | --- |
+| 15 | Current default minimum: `UIKeyboardLayoutGuide`, `UISheetPresentationController`, list/content configurations, `reconfigureItems(_:)` |
 | 17 | `@Observable` macro (replaces `ObservableObject`), `@Bindable`, SwiftData, TipKit |
 | 18 | SwiftData `#Index` and `#Unique`, Control Center widgets, `@Previewable` preview macro |
 | 26 | Liquid Glass design system, new translucent materials, Modern Tab API |
+| 27 | Scene lifecycle required when building with the iOS 27 SDK; resizable iPhone / Mirroring; launch screen required |
+| 27.1 | iPhone Duo reserved regions; default `UIView.layoutMargins` become 0 |
 
-For full per-release details, see `skills/swift-modern/references/whats-new-swift/`.
+For full per-release details, see `skills/swift-modern/references/whats-new-swift/` and `skills/uikit-modern/references/ios-version-features/`.

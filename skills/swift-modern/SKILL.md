@@ -1,6 +1,6 @@
 ---
 name: swift-modern
-description: Use when writing, reviewing, or migrating Swift application code across Swift 4.2 through 6.3 — including adding features to existing Swift pages. Especially for concurrency, Combine, Codable, observation, Swift Testing, interoperability, and version-sensitive language decisions.
+description: Use when writing, reviewing, or migrating Swift application code across Swift 4.2 through 6.4 — including adding features to existing Swift pages. Especially for concurrency, Combine, Codable, observation, Swift Testing, SwiftUI state, interoperability, and version-sensitive language decisions.
 ---
 
 # Swift Modern
@@ -12,6 +12,7 @@ description: Use when writing, reviewing, or migrating Swift application code ac
 - Writing or reviewing tests with the modern Swift Testing framework.
 - Investigating compiler diagnostics related to `Sendable`, actor isolation, decoding failures, or publisher threading.
 - Answering version-sensitive Swift questions where availability or behavior changed across releases.
+- Updating SwiftUI state, toolbars, lists, or document flows for the 2027 platform releases.
 
 ## Operating Rules
 - Prefer modern Swift over legacy escape-hatch patterns when platform support allows it.
@@ -29,6 +30,7 @@ description: Use when writing, reviewing, or migrating Swift application code ac
 - Avoid `dynamic` unless Objective-C runtime dispatch is explicitly required.
 - For modern Swift tests, prefer Swift Testing conventions, parameterized coverage, and async-aware assertions when the toolchain supports them.
 - Use the core references for stable patterns and the `whats-new-swift` notes for release-specific behavior.
+- Current work should assume an iOS 15 minimum deployment target unless the project documents a different constraint. Xcode 26 and Xcode 27 list iOS 15 as the lowest deployment target for App Store Connect uploads. Starting April 2027, App Store Connect requires iOS apps to target iOS 15 or later.
 
 ## Topic Router
 - Language evolution, migration order, and release-era priorities: `references/language-evolution-overview.md`
@@ -36,6 +38,7 @@ description: Use when writing, reviewing, or migrating Swift application code ac
 - Combine lifecycle, schedulers, ownership, and async bridging: `references/combine.md`
 - `Codable` modeling, strategies, resilience, and mixed payloads: `references/codable.md`
 - `@Observable`, state ownership, and boundaries with tasks or pipelines: `references/observation-and-state.md`
+- SwiftUI state, toolbars, lists, documents, and 2027 release changes: `references/swiftui-modern.md`
 - Swift and Objective-C boundaries, nullability, selectors, and callback bridging: `references/interoperability.md`
 - Swift Testing suites, expectations, traits, parameterization, and async test patterns: `references/swift-testing.md`
 - Common diagnostics for concurrency, decoding, and publisher mistakes: `references/diagnostics.md`
@@ -46,6 +49,7 @@ description: Use when writing, reviewing, or migrating Swift application code ac
 - Swift 5.1 to 5.4 modernization work such as property wrappers, result builders, and language polish: open the matching `swift-5.x.md` file first.
 - Swift 5.5 to 5.10 adoption work for concurrency, `any`, existential cleanup, and modern libraries: open the matching `swift-5.x.md` file first.
 - Swift 6.0 strictness and current concurrency rules: open the matching `swift-6.x.md` file first.
+- Swift 6.4 language, testing, and availability updates: open `references/whats-new-swift/swift-6.4.md` first.
 - If the target release is unknown, use `references/language-evolution-overview.md` to find the likely era, then route to the exact version note before final guidance.
 
 ## Correctness Checklist
@@ -69,6 +73,7 @@ description: Use when writing, reviewing, or migrating Swift application code ac
 - Unsure whether to use `@objc`, `dynamic`, or a Swift wrapper: check `references/interoperability.md`.
 - Unsure whether a new Swift test should use `@Test`, `#expect`, parameterization, or async actor-aware patterns: check `references/swift-testing.md`.
 - Unsure whether a feature exists in a particular Swift release: open the exact `references/whats-new-swift/` file before answering.
+- SwiftUI toolbar, list reorder, document, or `@State` lifetime questions on the 2027 releases: check `references/swiftui-modern.md`.
 
 ## Common Mistakes
 - Using `DispatchQueue.main.async` as a default fix when `@MainActor` or actor-aware structure should express the boundary.
@@ -80,8 +85,9 @@ description: Use when writing, reviewing, or migrating Swift application code ac
 - Marking whole types `@objcMembers` when only a few selectors must cross the Objective-C boundary.
 - Using `assign(to:on: self)` + `store(in: &cancellables)` when `assign(to: &$property)` avoids the retain cycle entirely.
 - Leaving non-polymorphic classes open and indexing directly into collections without making the safety contract explicit.
-- Wrapping view expressions in `AnyView` when `@ViewBuilder` or a concrete return type avoids the type erasure.
+- Wrapping view expressions in `AnyView` when a concrete return type or the current content builder avoids the type erasure.
 - Using `GeometryReader` as a first resort instead of trying `containerRelativeFrame` or layout-aware modifiers first.
 - Defining reusable view pieces as computed `var` properties on `View` instead of dedicated `View` structs.
 - Using the single-argument `onChange(of:perform:)` form instead of the two-parameter closure variant that receives old and new values.
-
+- Assuming `@State` still eagerly initializes class instances after building with Xcode 27.
+- Using `FileDocument` for new document-based SwiftUI apps when `ReadableDocument` or `WritableDocument` is the current API.

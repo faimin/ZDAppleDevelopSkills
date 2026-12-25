@@ -18,6 +18,12 @@
       "prompt": "We switch language in-app without restarting. After choosing Arabic, strings update but UIApplication layout direction stays LTR.",
       "expected_output": "Routes to in-app language switching and trait override guidance.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "On iPhone Duo, our custom Arabic layout uses reserved region frames and UITextView selectedRange. The occlusion area looks mirrored twice and bidirectional deletion removes the wrong characters.",
+      "expected_output": "Routes to UIKit RTL and platform guidance: selectedRanges instead of selectedRange, and UIKit reserved-region coordinates that must not be mirrored twice.",
+      "files": []
     }
   ]
 }
