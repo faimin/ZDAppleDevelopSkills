@@ -105,7 +105,8 @@ nestedIf,                            # 嵌套 if 合并为逗号条件，else �
 --funcattributes prev-line
 --indent 4
 --ifdef no-indent
---maxwidth 120
+# 关闭固定行宽：超长代码和注释不因超过最大字符数而自动换行
+#--maxwidth 120
 --typeattributes prev-line
 --storedvarattrs same-line
 --wraparguments before-first

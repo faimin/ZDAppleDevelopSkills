@@ -230,6 +230,25 @@ class PortableFormattingTests(unittest.TestCase):
         self.assertTrue(any(line.strip() == long_comment for line in formatted.splitlines()))
         self.assert_code(self.invoke("check", path))
 
+    def test_swift_default_does_not_wrap_overlong_lines(self):
+        self.require("swift")
+        # 默认 SwiftFormat 注释关闭 maxwidth，超过原 120 列的语句和注释应保持原行。
+        long_call = 'let value = someVeryLongFunctionName(firstArgument: "aaaaaaaaaaaaaaaaaaaaaaaa", secondArgument: "bbbbbbbbbbbbbbbbbbbbbbbb", thirdArgument: "cccccccccccccccccccccccc")'
+        long_comment = "// " + ("comment-token " * 12).strip()
+        path = self.source(
+            "LongLine.swift",
+            f"func demo() {{\n    {long_call}\n    {long_comment}\n}}\n",
+        )
+        self.assertGreater(len(long_call), 120)
+        self.assertGreater(len(long_comment), 120)
+        self.assert_code(self.invoke("format", path))
+        formatted = path.read_text()
+        self.assertIn(long_call, formatted)
+        self.assertIn(long_comment, formatted)
+        self.assertTrue(any(line.strip() == long_call for line in formatted.splitlines()))
+        self.assertTrue(any(line.strip() == long_comment for line in formatted.splitlines()))
+        self.assert_code(self.invoke("check", path))
+
     def test_bundled_swift_exclusions_apply_to_target_project(self):
         self.require("swift")
         # 默认配置从全局目录读取，排除规则仍须针对调用项目而非 skill 的 assets。
