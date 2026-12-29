@@ -6,6 +6,7 @@ import difflib
 import errno
 import os
 from pathlib import Path
+import re
 import shutil
 import shlex
 import subprocess
@@ -14,6 +15,9 @@ import tempfile
 
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SWIFTFORMAT = SKILL_ROOT / "assets" / "default.swiftformat"
+# 内置 Swift 规则含 nestedIf 等 0.64 才提供的能力，低于此版本不能套用默认配置。
+MIN_SWIFTFORMAT_VERSION = (0, 64, 0)
 EXTENSIONS = {".m", ".mm", ".h", ".swift"}
 # 只排除通用依赖和构建目录，不包含任何业务项目前缀或命名规则。
 EXCLUDED_PARTS = {
@@ -137,7 +141,35 @@ def config_for(path, kind, root, override):
         if directory == root:
             break
         directory = directory.parent
-    return SKILL_ROOT / "assets" / ("default.swiftformat" if kind == "swift" else "default.clang-format")
+    return DEFAULT_SWIFTFORMAT if kind == "swift" else SKILL_ROOT / "assets" / "default.clang-format"
+
+
+def uses_bundled_swift_default(config):
+    """只有内置默认配置才强制 0.64+；项目配置继续按自身声明执行。"""
+    return Path(config).resolve() == DEFAULT_SWIFTFORMAT.resolve()
+
+
+def parse_tool_version(text):
+    """从工具 --version 输出里取出第一段数字版本，例如 0.64.8。"""
+    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text)
+    if not match:
+        return None
+    return tuple(int(part or 0) for part in match.groups())
+
+
+def probe_tool_version(tool, root):
+    """读取格式化器版本。命令失败视为工具执行错误；成功但解析不到版本时返回空。"""
+    result = run([tool, "--version"], root)
+    output = (result.stdout + result.stderr).decode("utf-8", errors="replace")
+    if result.returncode:
+        show_diagnostics(result)
+        raise FormatError(f"工具版本检查失败：{tool}")
+    return parse_tool_version(output), output.strip()
+
+
+def bundled_swift_version_ok(version):
+    """默认配置要求 SwiftFormat 达到 0.64.0。"""
+    return version is not None and version >= MIN_SWIFTFORMAT_VERSION
 
 
 def tool_command(tool, path, kind, config, root, output=None, lint=False):
@@ -147,7 +179,7 @@ def tool_command(tool, path, kind, config, root, output=None, lint=False):
     # 相对配置路径让 SwiftFormat 按工作目录解析排除规则，避免 macOS
     # /var 与 /private/var 的路径别名导致配置中的 exclude 失效。
     command = [tool, str(path), "--config", os.path.relpath(config, root), "--cache", "ignore"]
-    if config == SKILL_ROOT / "assets" / "default.swiftformat":
+    if uses_bundled_swift_default(config):
         # 内置配置位于 skill 目录，其相对排除路径须以目标项目为基准。
         # 读取原配置中的排除值交给 SwiftFormat 原生匹配，不复制或改写规则。
         for line in config.read_text(encoding="utf-8").splitlines():
@@ -193,8 +225,18 @@ def process(args):
         "clang": explicit_config(args.clang_config, root),
         "swift": explicit_config(args.swift_config, root),
     }
+    swift_version = None
+    swift_version_text = ""
+    if "swift" in tools:
+        try:
+            swift_version, swift_version_text = probe_tool_version(tools["swift"], root)
+        except MissingRuntime as error:
+            skipped_kinds.add("swift")
+            print(f"跳过 swift：{error}；未执行格式化或检查。")
     if args.doctor:
         for kind, tool in tools.items():
+            if kind in skipped_kinds:
+                continue
             try:
                 result = run([tool, "--version"], root)
             except MissingRuntime as error:
@@ -205,25 +247,50 @@ def process(args):
             if result.returncode:
                 raise FormatError(f"工具版本检查失败：{tool}")
             print(f"{kind}: {tool}\n{result.stdout.decode('utf-8', errors='replace').strip()}")
+            if kind == "swift":
+                current = swift_version_text or "未知"
+                if bundled_swift_version_ok(swift_version):
+                    print("默认 Swift 配置要求 SwiftFormat 0.64.0+：满足")
+                else:
+                    print(f"默认 Swift 配置要求 SwiftFormat 0.64.0+：当前 {current} 不满足；使用默认配置的 Swift 文件将跳过")
         for path in files:
             kind = "swift" if path.suffix == ".swift" else "clang"
             if kind in skipped_kinds:
                 print(f"跳过文件：{path.relative_to(root)}（运行环境不可用）")
                 continue
-            print(f"配置 {path.relative_to(root)}: {config_for(path, kind, root, overrides[kind])}")
+            config = config_for(path, kind, root, overrides[kind])
+            if kind == "swift" and uses_bundled_swift_default(config) and not bundled_swift_version_ok(swift_version):
+                print(f"跳过文件：{path.relative_to(root)}（SwiftFormat 版本低于默认配置要求）")
+                continue
+            print(f"配置 {path.relative_to(root)}: {config}")
         return 0
 
     pending = []
     violations = set()
+    skipped_paths = set()
+    version_skip_announced = False
     # 先为所有目标生成结果；任一工具失败时，尚未写入任何源文件。
     # 临时目录前缀跟 skill 目录名一致，便于排查残留文件。
     with tempfile.TemporaryDirectory(prefix="apple-format-after-coding-") as temporary:
         for index, path in enumerate(files):
             kind = "swift" if path.suffix == ".swift" else "clang"
             if kind in skipped_kinds:
+                skipped_paths.add(path)
                 print(f"跳过文件：{path.relative_to(root)}（运行环境不可用）")
                 continue
             config = config_for(path, kind, root, overrides[kind])
+            # 仅内置默认配置检查 0.64+；项目配置不额外抬高版本门槛。
+            if kind == "swift" and uses_bundled_swift_default(config) and not bundled_swift_version_ok(swift_version):
+                skipped_paths.add(path)
+                if not version_skip_announced:
+                    current = swift_version_text or "未知"
+                    if swift_version is None:
+                        print(f"跳过 swift：无法确认 SwiftFormat 版本是否满足默认配置要求的 0.64.0（当前输出：{current}）；未执行格式化或检查。")
+                    else:
+                        print(f"跳过 swift：SwiftFormat {current} 低于默认配置要求的 0.64.0；未执行格式化或检查。")
+                    version_skip_announced = True
+                print(f"跳过文件：{path.relative_to(root)}（SwiftFormat 版本低于默认配置要求）")
+                continue
             print(f"{args.mode}: {path.relative_to(root)} [配置: {config}]")
             original = path.read_bytes()
             output = Path(temporary) / f"{index}.swift"
@@ -234,6 +301,10 @@ def process(args):
                 skipped_kinds.add(kind)
                 pending = [item for item in pending if ("swift" if item[0].suffix == ".swift" else "clang") != kind]
                 violations.discard(kind)
+                skipped_paths.update(
+                    item for item in files
+                    if ("swift" if item.suffix == ".swift" else "clang") == kind
+                )
                 print(f"跳过 {kind}：{error}；未执行格式化或检查。")
                 continue
             show_diagnostics(result)
@@ -279,7 +350,7 @@ def process(args):
     if violations:
         print("风格检查未通过；源文件未修改。")
         return 1
-    skipped = sum(("swift" if path.suffix == ".swift" else "clang") in skipped_kinds for path in files)
+    skipped = len(skipped_paths)
     if skipped:
         # 返回 0 表示允许主任务继续，不代表被跳过的文件通过检查。
         print(f"处理结束：目标 {len(files)} 个，因运行环境跳过 {skipped} 个，写入 {len(pending)} 个文件；跳过项未检查。")

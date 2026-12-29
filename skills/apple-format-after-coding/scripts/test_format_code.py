@@ -329,6 +329,55 @@ class PortableFormattingTests(unittest.TestCase):
             self.assertNotIn("风格检查通过", result.stdout)
         self.assertEqual(path.read_bytes(), original)
 
+    def fake_swiftformat(self, version, name="old-swiftformat"):
+        # 伪造可执行 SwiftFormat：只回报指定版本，格式化时原样回写，便于观察是否被版本门槛拦住。
+        tool = self.source(
+            name,
+            "#!{python}\n"
+            "import sys\n"
+            "from pathlib import Path\n"
+            "args = sys.argv[1:]\n"
+            "if '--version' in args:\n"
+            "    print({version!r})\n"
+            "    raise SystemExit(0)\n"
+            "if '--output' in args:\n"
+            "    source = Path(args[0])\n"
+            "    Path(args[args.index('--output') + 1]).write_bytes(source.read_bytes())\n"
+            "raise SystemExit(0)\n".format(python=sys.executable, version=version),
+        )
+        tool.chmod(0o755)
+        return tool
+
+    def test_old_swiftformat_skips_bundled_default_without_changes(self):
+        self.require("clang")
+        objc = self.source("Example.mm", "void f(){a();b();}\n")
+        swift = self.source("Example.swift", 'print("a"); print("b")\n')
+        original = swift.read_bytes()
+        self.environment["SWIFTFORMAT"] = str(self.fake_swiftformat("0.61.0"))
+        result = self.invoke("format", objc, swift)
+        self.assert_code(result)
+        self.assertIn("低于默认配置要求的 0.64.0", result.stdout)
+        self.assertIn("因运行环境跳过 1 个", result.stdout)
+        self.assertNotIn("风格检查通过", result.stdout)
+        self.assertIn("\n    a();\n    b();", objc.read_text())
+        self.assertEqual(swift.read_bytes(), original)
+        check = self.invoke("check", objc, swift)
+        self.assert_code(check)
+        self.assertNotIn("风格检查通过", check.stdout)
+        doctor = self.invoke("format", swift, extra=("--doctor",))
+        self.assert_code(doctor)
+        self.assertIn("当前 0.61.0 不满足", doctor.stdout)
+
+    def test_old_swiftformat_still_runs_project_configuration(self):
+        # 项目自带配置不受默认 0.64 门槛限制，旧版本也要按项目规则执行。
+        self.source(".swiftformat", "--rules semicolons\n--semicolons never\n")
+        path = self.source("Example.swift", 'print("a"); print("b")\n')
+        self.environment["SWIFTFORMAT"] = str(self.fake_swiftformat("0.61.0", "project-swiftformat"))
+        result = self.invoke("format", path)
+        self.assert_code(result)
+        self.assertNotIn("低于默认配置要求的 0.64.0", result.stdout)
+        self.assertIn("format: Example.swift", result.stdout)
+
     def test_missing_swiftformat_keeps_swift_and_formats_objcpp(self):
         self.require("clang")
         objcpp = self.source("Example.mm", "void f(){a();b();}\n")

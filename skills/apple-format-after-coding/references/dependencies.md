@@ -11,7 +11,7 @@
 | POSIX shell | 调用 `.sh` 入口 | 系统 `sh`；不要求 Bash。无可用 shell 时直接跳过 |
 | Python 3.8+ | 所有格式化和检查 | 默认 `python3`；入口支持 `PYTHON3=/absolute/path/python3` |
 | clang-format | 处理 Objective-C `.m`、Objective-C++ `.mm` 和头文件 `.h` | `CLANG_FORMAT` → `PATH` → `xcrun --find` → 常见 Homebrew 路径 |
-| SwiftFormat | 处理 `.swift` | `SWIFTFORMAT` → `PATH` → 常见 Homebrew 或 mise 路径 |
+| SwiftFormat | 处理 `.swift`；使用内置默认配置时需 **0.64.0+** | `SWIFTFORMAT` → `PATH` → 常见 Homebrew 或 mise 路径 |
 | Git | 可选，推断当前项目根目录和复查 diff | `PATH`；无 Git 时当前目录作为默认根目录，也可显式传 `--root` |
 
 Python 实现仅使用标准库，不需要 `pip install`。RTK、Node.js、CocoaPods、Swift 编译器都不是脚本本身的必需依赖。
@@ -22,7 +22,7 @@ Python 实现仅使用标准库，不需要 `pip install`。RTK、Node.js、Coco
 
 通用默认配置不替项目指定 Swift 版本。目标项目可以通过自己的 `.swiftformat` 或 `.swift-version` 声明版本；未声明版本时，SwiftFormat 可能输出提示并跳过部分依赖版本的规则，脚本继续执行其余格式化与检查，不擅自推断或追加语言版本。
 
-完整配置使用 Apple clang-format **21.0.0**、SwiftFormat **0.64.8** 验证；这些是已验证版本，不是固定安装要求。其他版本必须支持完整配置中的全部选项，包括 clang-format 的 `ReflowComments: Always`、`InsertNewlineAtEOF`、`InsertBraces`，以及 SwiftFormat 的全部已启用规则。不能只凭支持 `InsertBraces` 就宣称兼容完整配置。项目自带配置还可能有额外版本要求；不兼容选项会原样报错，不删除规则以兼容旧版工具。
+完整配置使用 Apple clang-format **21.0.0**、SwiftFormat **0.64.8** 验证。内置 `default.swiftformat` 声明 `--min-version 0.64.0`，因为 `nestedIf` 等已启用规则需要 SwiftFormat 0.64.0+。脚本在套用默认配置前读取 `swiftformat --version`；版本低于 0.64.0 或无法解析时，跳过这些 Swift 文件并报告当前版本，不安装工具，也不删除规则以兼容旧版。项目自带配置或显式 `--swift-config` 不受这道默认门槛约束，仍按该配置自身要求执行；不兼容选项会原样报错。clang-format 仍须支持完整配置中的全部选项，包括 `ReflowComments: Always`、`InsertNewlineAtEOF`、`InsertBraces`。不能只凭支持 `InsertBraces` 就宣称兼容完整 clang-format 配置。
 
 ## 环境缺失时的约定
 
@@ -30,6 +30,7 @@ Python 实现仅使用标准库，不需要 `pip install`。RTK、Node.js、Coco
 - 无 Python、指定 Python 无法启动或版本低于 3.8：shell 入口输出跳过原因，返回 `0`，不修改任何文件。
 - 无 clang-format：跳过 Objective-C、Objective-C++ 和头文件；Swift 继续处理。
 - 无 SwiftFormat：跳过 Swift；Objective-C / Objective-C++ 继续处理。
+- 使用内置默认 Swift 配置，但 SwiftFormat 低于 0.64.0 或无法确认版本：跳过这些 Swift 文件；项目配置下的 Swift 文件和其他语言继续处理。
 - 工具文件存在但不可执行、其解释器缺失或二进制格式不受支持：按运行环境缺失跳过该语言。
 - 所有目标都跳过时返回 `0` 并明确输出“未执行格式化或检查”；部分跳过时报告跳过数量，不能把这些文件列为检查通过。
 - 配置不兼容、源码解析失败和实际风格违规仍按错误或检查失败返回，不归为依赖缺失。

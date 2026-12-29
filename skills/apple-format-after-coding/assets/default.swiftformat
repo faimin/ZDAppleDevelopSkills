@@ -2,6 +2,8 @@
 # https://google.github.io/swift/#control-flow-statements
 
 # 通用默认配置不固定 Swift 版本，沿用目标项目的版本声明。
+# 这套规则依赖 SwiftFormat 0.64.0 及以上，版本不够时由工具直接拒绝执行。
+--min-version 0.64.0
 
 # Rules explicitly required by the guideline
 

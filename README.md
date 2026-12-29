@@ -176,7 +176,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 - 自带格式化脚本、检查脚本、默认配置和自测，可直接用于其他项目；默认配置基于原 NightParty `.clang-format` 和 `.swiftformat`，移除通用 Swift 默认配置固定的语言版本，关闭 clang-format `ColumnLimit` 和 SwiftFormat `--maxwidth`，超长行不再按列宽自动换行，并额外启用 SwiftFormat `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`。
 - 优先沿用项目配置；项目未提供配置时使用 skill 内置配置。
 - 只处理显式文件清单，不自动扫描整个工作区。
-- 缺少 shell、Python、clang-format 或 SwiftFormat 时跳过对应步骤或文件，说明原因，不安装环境、不阻塞编码任务。
+- 缺少 shell、Python、clang-format 或 SwiftFormat 时跳过对应步骤或文件，说明原因，不安装环境、不阻塞编码任务。使用内置默认 Swift 配置时要求 SwiftFormat 0.64.0+；版本不够同样跳过对应 Swift 文件，并标明未检查。
 - 跳过项标记为未检查，不会报告为检查通过。
 
 典型提问方式：
