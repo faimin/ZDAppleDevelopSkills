@@ -1,10 +1,10 @@
 # AppleDevelopSKILLS
 
-iOS development AI agent skills for UIKit-first, Swift/Objective-C mixed projects.
+Apple development AI agent skills for UIKit-first, Swift/Objective-C mixed projects. Covers iOS and other Apple platforms where the matching skill says so.
 
-## 在 iOS 项目中让所有 AI 自动使用这些 Skills
+## 在 Apple 项目中让所有 AI 自动使用这些 Skills
 
-`AGENTS.md` 是 Claude、Codex、Gemini 等主流 AI 编程工具共同读取的项目配置文件。在 iOS 项目根目录放置一份即可，所有 Agent 都会自动加载 iOS skill 路由规则。
+`AGENTS.md` 是 Claude、Codex、Gemini 等主流 AI 编程工具共同读取的项目配置文件。在项目根目录放置一份即可，所有 Agent 都会自动加载 skill 路由规则。
 
 ### 一键初始化（推荐）
 
@@ -28,8 +28,8 @@ cp ~/ZDAppleDevelopSkills/templates/ios-project/AGENTS.md /path/to/your/ios/proj
 在 `~/.claude/CLAUDE.md` 末尾追加：
 
 ```markdown
-## iOS Project Skills
-When the working directory is an iOS project (contains .xcodeproj, .xcworkspace, Podfile, or .swift/.m files),
+## Apple Project Skills
+When the working directory is an Apple project (contains .xcodeproj, .xcworkspace, Podfile, or .swift/.m/.mm/.h files),
 proactively invoke the relevant skills: uikit-modern, objective-c-patterns, swift-modern, project-structure-architecture, apple-format-after-coding, apple-rtl.
 ```
 
@@ -69,14 +69,14 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 
 | 任务方向 | Skill |
 | --- | --- |
-| UIKit 页面 / 列表 / 键盘 / 导航 | `uikit-modern` |
-| Objective-C / block / runtime / 混编 | `objective-c-patterns` |
-| Swift 语言 / 并发 / Combine / SwiftUI | `swift-modern` |
-| 架构 / 目录结构 / 包管理 / 三方库 | `project-structure-architecture` |
+| UIKit 页面 / 列表 / 键盘 / 导航 / scene / iOS 27 适配 | `uikit-modern` |
+| Objective-C / block / runtime / 混编 / iOS 27 UIKit 边界 | `objective-c-patterns` |
+| Swift 语言 / 并发 / Combine / SwiftUI / Swift Testing | `swift-modern` |
+| 架构 / 目录结构 / 包管理 / 三方库 / 页面通信 | `project-structure-architecture` |
 | 编码后格式化 / Objective-C++ / 风格检查 | `apple-format-after-coding` |
 | RTL / 阿拉伯语 / 希伯来语 / 镜像布局 / 应用内语言切换 | `apple-rtl` |
 
-路由规则详见 `AGENTS.md` Section 5。
+当前仓库实际内置上述 6 个 skill。`AGENTS.md` Section 5 只覆盖仓库内路由，完整能力以各 skill 的 `SKILL.md` 为准。
 
 ---
 
@@ -86,26 +86,27 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 
 ### 1. `uikit-modern`
 
-聚焦 UIKit，覆盖 iOS 15 到 iOS 27 的现代写法。当前默认最低支持 iOS 15。
+聚焦 UIKit，覆盖 iOS 15 到 iOS 27 的现代写法。当前默认最低支持 iOS 15。简单稳定的 `UITableView` 仍可保留。
 
 适用场景：
 
 - `UICollectionView` 优先的列表/网格页面
-- `DiffableDataSource`
-- `CompositionalLayout`
+- `DiffableDataSource`、`CompositionalLayout`、list/content configurations
 - `UIKeyboardLayoutGuide`
 - scene / navigation / presentation
 - 旧 UIKit 页面现代化重构
+- iOS 27 scene lifecycle、launch screen、可缩放 iPhone、iPhone Mirroring、iPhone Duo
 
 典型提问方式：
 
 - "这个列表页该用 `UITableView` 还是 `UICollectionView`？"
 - "如何把旧的 `reloadData` 改成 diffable data source？"
 - "键盘遮挡输入框怎么用新 API 处理？"
+- "用 iOS 27 SDK 构建后启动失败，是不是还在走 App Delegate 生命周期？"
 
 ### 2. `objective-c-patterns`
 
-处理 Objective-C 语言与传统 iOS 模块中的核心模式问题。
+处理 Objective-C 语言与传统 Apple 模块中的核心模式问题。当前默认最低支持 iOS 15。
 
 适用场景：
 
@@ -113,18 +114,21 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 - runtime、swizzle、forwarding、associated object
 - category 设计边界
 - KVC / KVO / ReactiveObjC (RAC)
+- 队列、锁和遗留异步回调
 - Objective-C 与 Swift 混编边界
 - ObjC 编码规范（getter 写法、`({})` 初始化、delegate 防护）
+- iOS 27 scene lifecycle、launch screen、已弃用 UIKit API
 
 典型提问方式：
 
 - "这个 block 为什么会循环引用？"
 - "这里要不要 swizzle？"
 - "category 里放这段逻辑合适吗？"
+- "ObjC 工程用 iOS 27 SDK 构建后，前后台回调还放在 App Delegate 里可以吗？"
 
 ### 3. `swift-modern`
 
-处理 Swift 4.2–6.4 范围内的现代 Swift 开发问题。
+处理 Swift 4.2–6.4 范围内的现代 Swift 开发问题。当前默认最低支持 iOS 15。
 
 适用场景：
 
@@ -133,38 +137,43 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 - Combine、Codable、`@Observable`
 - Swift Testing
 - Swift 与 Objective-C 互操作
-- SwiftUI-first 的状态与 UI ownership 问题
+- SwiftUI 状态、toolbar、list、document，以及 2027 平台变化
 
 典型提问方式：
 
 - "这段 Swift 代码应该用 Concurrency 还是 Combine？"
-- "Swift 6 下这个 `Sendable` 报错怎么处理？"
+- "Swift 6.4 下这个 `Sendable` 报错怎么处理？"
 - "Codable 同时兼容 `String` 和 `Int` 怎么建模？"
+- "新 SwiftUI 页面该继续用 `ObservableObject`，还是改 `@Observable`？"
 
 ### 4. `project-structure-architecture`
 
-负责工程层面的决策。
+负责 Apple 工程层面的决策。当前默认最低支持 iOS 15。
 
 适用场景：
 
 - 工程目录结构设计
 - Feature-first 分层
-- MVVM / MVI（页面级）/ TCA（应用级）选型
+- Objective-C 模块默认 MVP，Swift UIKit 模块默认 MVI
+- SwiftUI 模块按复杂度选 MVVM 或 MVI
+- TCA（应用级）、Clean Architecture、Coordinator
+- 页面通信与导航路由
 - SPM / CocoaPods 选择
-- 三方库选型
+- 三方库选型，优先 Apple 系统框架
 - 模块边界、资源 bundle
 
 典型提问方式：
 
-- "这个 iOS 工程应该怎么分目录？"
-- "这个模块适合 MVVM 还是 MVI？"
+- "这个 Apple 工程应该怎么分目录？"
+- "这个 ObjC 模块适合 MVP 还是 MVVM？"
+- "这个 Swift UIKit 模块适合 MVI 还是 MVVM？"
 - "SPM 和 CocoaPods 这里该怎么选？"
 
 ### 5. `apple-format-after-coding`
 
-编码完成后，仅对本轮实际修改或新增的 Objective-C（`.m`）、Objective-C++（`.mm`）、头文件（`.h`）和 Swift（`.swift`）做全文件格式化与只读风格检查。
+编码完成后，仅对本轮实际修改或新增的 Objective-C（`.m`）、Objective-C++（`.mm`）、头文件（`.h`）和 Swift（`.swift`）做全文件格式化与只读风格检查。覆盖 iOS、iPadOS、macOS、tvOS、watchOS、visionOS 和 Mac Catalyst。
 
-- 自带格式化脚本、检查脚本、默认配置和自测，可直接用于其他项目；默认配置基于原 NightParty `.clang-format` 和 `.swiftformat`，移除通用 Swift 默认配置固定的语言版本，关闭 clang-format 与 SwiftFormat 超长行按列宽自动换行，并额外启用 SwiftFormat `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`。
+- 自带格式化脚本、检查脚本、默认配置和自测，可直接用于其他项目；默认配置基于原 NightParty `.clang-format` 和 `.swiftformat`，移除通用 Swift 默认配置固定的语言版本，关闭 clang-format `ColumnLimit` 和 SwiftFormat `--maxwidth`，超长行不再按列宽自动换行，并额外启用 SwiftFormat `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`。
 - 优先沿用项目配置；项目未提供配置时使用 skill 内置配置。
 - 只处理显式文件清单，不自动扫描整个工作区。
 - 缺少 shell、Python、clang-format 或 SwiftFormat 时跳过对应步骤或文件，说明原因，不安装环境、不阻塞编码任务。
@@ -199,7 +208,7 @@ Skills 在 Claude Code 处理匹配任务时自动加载。也可在对话中通
 - `AGENTS.md`：仓库级规则、工作流、安全约束、Skill 路由规则、平台能力参考
 - `skills/`：可复用的 Apple / iOS 领域知识与决策规则
 
-通用 iOS 规范沉淀到对应 Skill，不要堆回 `AGENTS.md`。
+通用规范沉淀到对应 Skill，不要堆回 `AGENTS.md`。当前 6 个内置 skill 都以 `skills/<name>/SKILL.md` 为权威说明。
 
 ------
 ------
