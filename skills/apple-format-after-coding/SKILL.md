@@ -43,7 +43,7 @@ sh "<skill-dir>/scripts/check_style.sh" --root "<project-root>" -- "Sources/Chan
 - 支持 `.clang-format`、`_clang-format`、`.swiftformat`。采用最近一份配置，不自行合并多层 SwiftFormat 配置。项目配置完整优先，不额外强加默认规则。
 - 使用内置 `assets/default.swiftformat` 时要求 SwiftFormat **0.64.0+**。版本过低或无法确认版本时跳过这些 Swift 文件，说明当前版本和要求版本，不安装工具，也不删规则迁就旧版本。项目自带 `.swiftformat` 或显式 `--swift-config` 时，不额外套用这道版本门槛。
 - 默认配置迁移自原 NightParty `.clang-format` 和 `.swiftformat`。原先被注释的备忘规则仍保持关闭。clang-format 默认关闭列宽上限，超长行不再因超过最大字符数自动换行；Swift 默认配置移除了固定语言版本，用注释关闭 `--maxwidth 120`，并额外启用 `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`，把单行 `if` / `guard` / 循环体拆成多行。
-- Objective-C / Objective-C++ 保留 4 空格缩进、控制体大括号、协议列表与调用参数布局、定义块空行、文件末尾换行，以及注释间距规则。超长代码和注释不按固定列宽折行。
+- Objective-C / Objective-C++ 保留 4 空格缩进、控制体大括号、协议列表与调用参数布局、定义块空行、文件末尾换行，以及注释间距规则。单独成段的 `//` 注释后固定一个空格，多余空格会删掉；连续多行 `//` 仍保留相对缩进。超长代码和注释不按固定列宽折行。
 - Swift 保留 4 空格缩进，以及 MARK、声明组织、访问控制、冗余代码清理、参数与属性换行等原有规则。默认配置关闭固定行宽，超长代码和注释不按固定列宽折行；仍启用 `wrapIfStatementBodies`、`wrapGuardStatementBodies`、`wrapLoopBodies`，单行 `if` / `guard` / `while` / `for` / `repeat` 体拆成多行。默认配置不指定 `--swiftversion`，不替目标项目选择 Swift 版本；项目未声明版本时，SwiftFormat 可能提示并跳过部分依赖版本的规则，继续执行其余检查。完整默认配置会整理代码结构，不仅调整空格和换行；项目有自己的配置时仍完全优先使用项目配置。
 - Swift 默认通过 SwiftFormat 原生 `--semicolons never` 拆分一行多语句，使用它的解析器保护字符串、插值和注释。无需单独的 Python OSPL 拆分器。项目配置允许分号时尊重项目选择。
 - 使用内置 Swift 配置时，其原始 `Pods,**/UNTESTED_TODO,vendor,fastlane` 排除列表以目标项目根目录为基准交给 SwiftFormat 匹配；不会因为配置被移动到 skill 的 `assets/` 目录而失效。项目配置优先时不额外叠加这份排除列表。

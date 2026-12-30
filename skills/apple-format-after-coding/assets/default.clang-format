@@ -75,10 +75,11 @@ ObjCBlockIndentWidth: 4
 # 不重排 import 顺序：存量文件包含顺序可能隐含依赖，重排有构建风险且产生噪音
 SortIncludes: false
 
-# 注释不按列宽折行；`//` 后至少保留一个空格，更多空格保持原样
+# 注释不按列宽折行；单独成段的 `//` 后固定一个空格，多余空格删除。
+# 连续多行 `//` 仍按 clang-format 规则保留相对缩进。
 # 行尾注释前保留 2 个空格
 ReflowComments: Always
 SpacesInLineCommentPrefix:
   Minimum: 1
-  Maximum: -1
+  Maximum: 1
 SpacesBeforeTrailingComments: 2

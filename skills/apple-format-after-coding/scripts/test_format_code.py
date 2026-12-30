@@ -202,11 +202,18 @@ class PortableFormattingTests(unittest.TestCase):
 
     def test_full_clang_default_restores_comment_spacing_and_final_newline(self):
         self.require("clang")
-        # 原配置要求注释前缀空格与文件末尾换行，不能只依赖 LLVM 默认值。
-        path = self.source("Example.m", '@implementation Example\n- (void)run {\n//comment\nif (ready) return;\n}\n@end')
+        # 默认配置要求 `//` 后固定一个空格：缺了要补上，多了要删掉。
+        path = self.source(
+            "Example.m",
+            "@implementation Example\n- (void)run {\n//comment\n\n//  extra-spaces\n\n//  注释\nif (ready) return;\n}\n@end",
+        )
         self.assert_code(self.invoke("format", path))
         formatted = path.read_text()
         self.assertIn("// comment", formatted)
+        self.assertIn("// extra-spaces", formatted)
+        self.assertNotIn("//  extra-spaces", formatted)
+        self.assertIn("// 注释", formatted)
+        self.assertNotIn("//  注释", formatted)
         self.assertIn("@implementation Example\n\n", formatted)
         self.assertIn("\n\n@end\n", formatted)
         self.assert_code(self.invoke("check", path))
